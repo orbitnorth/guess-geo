@@ -508,6 +508,95 @@ export function SlidesContent() {
       </div>
     </section>
 
+
+    {/* ============================================================= */}
+    {/* SLIDE: Part 2 Visual Demo */}
+    {/* ============================================================= */}
+    <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Visual Concepts">
+      <div className="slide-header">
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Visual Concepts</span>
+        <h2 className="slide-title">Rendering Concepts, Visualized</h2>
+      </div>
+      <div className="slide-body">
+        <div className="visual-grid-3">
+          <div className="visual-card">
+            <h3>3-Point Lighting Setup</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Three point lighting diagram">
+              <defs>
+                <radialGradient id="gGlow" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stopColor="#9be7ff"/><stop offset="100%" stopColor="#2b86b8"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <circle cx="160" cy="118" r="52" fill="url(#gGlow)" stroke="#7fc6e8" strokeWidth="2"/>
+              <circle cx="160" cy="118" r="52" fill="none" stroke="#d9eef8" strokeWidth="8" opacity="0.9"/>
+              <text x="160" y="122" textAnchor="middle" fontSize="11" fill="#ffffff" fontWeight="700">Globe</text>
+              <line x1="58" y1="58" x2="122" y2="95" stroke="#ffbf69" strokeWidth="4"/>
+              <circle cx="48" cy="48" r="12" fill="#ffd38a" stroke="#f2a93b" strokeWidth="2"/>
+              <text x="24" y="28" fontSize="11" fill="#c77a00" fontWeight="800">Key</text>
+              <line x1="262" y1="70" x2="198" y2="100" stroke="#7fd3ff" strokeWidth="4"/>
+              <circle cx="272" cy="60" r="10" fill="#d9f3ff" stroke="#5bb7e6" strokeWidth="2"/>
+              <text x="252" y="36" fontSize="11" fill="#1a7fb3" fontWeight="800">Fill</text>
+              <line x1="238" y1="188" x2="196" y2="154" stroke="#c7b2ff" strokeWidth="4"/>
+              <circle cx="248" cy="196" r="10" fill="#efe9ff" stroke="#9b7bff" strokeWidth="2"/>
+              <text x="228" y="214" fontSize="11" fill="#6f56d8" fontWeight="800">Rim</text>
+              <path d="M210 78 A58 58 0 0 1 210 158" fill="none" stroke="#9b7bff" strokeWidth="5" strokeLinecap="round"/>
+              <text x="224" y="120" fontSize="10" fill="#6f56d8" fontWeight="700">edge light</text>
+            </svg>
+            <p>Key gives shape, fill softens shadows, rim separates the globe from the background.</p>
+          </div>
+
+          <div className="visual-card">
+            <h3>Fresnel Atmosphere Rim</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Fresnel rim diagram">
+              <defs>
+                <radialGradient id="earth2" cx="35%" cy="35%" r="70%">
+                  <stop offset="0%" stopColor="#7ed9ff"/><stop offset="100%" stopColor="#1f6fa5"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="220" fill="#f5fbff"/>
+              <circle cx="150" cy="112" r="58" fill="url(#earth2)"/>
+              <circle cx="150" cy="112" r="64" fill="none" stroke="#9ee8ff" strokeWidth="10" opacity="0.45"/>
+              <circle cx="150" cy="112" r="72" fill="none" stroke="#bff1ff" strokeWidth="8" opacity="0.25"/>
+              <path d="M205 60 A70 70 0 0 1 205 164" fill="none" stroke="#dfffff" strokeWidth="6" strokeLinecap="round"/>
+              <line x1="205" y1="112" x2="286" y2="82" stroke="#6b8ea1" strokeWidth="1.5"/>
+              <text x="232" y="74" fontSize="11" fill="#567487" fontWeight="700">stronger rim</text>
+              <text x="232" y="88" fontSize="11" fill="#567487">at grazing angle</text>
+              <line x1="150" y1="112" x2="236" y2="112" stroke="#ffffff" strokeWidth="1.5" strokeDasharray="4 4"/>
+              <text x="154" y="128" fontSize="10" fill="#eaf9ff">center = weaker glow</text>
+            </svg>
+            <div className="formula-note">rim = pow(0.62 - dot(N, V), 3.2)</div>
+          </div>
+
+          <div className="visual-card">
+            <h3>Texture Presets / PBR Inputs</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Texture preset examples">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <g transform="translate(28,28)">
+                <circle cx="42" cy="42" r="42" fill="#4ea7d8"/>
+                <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#8fd06a"/>
+                <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">DAY</text>
+              </g>
+              <g transform="translate(118,28)">
+                <circle cx="42" cy="42" r="42" fill="#173a57"/>
+                <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#35516a"/>
+                <circle cx="24" cy="30" r="2" fill="#ffe78a"/><circle cx="58" cy="62" r="1.8" fill="#ffe78a"/><circle cx="64" cy="34" r="1.5" fill="#ffe78a"/>
+                <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">NIGHT</text>
+              </g>
+              <g transform="translate(208,28)">
+                <circle cx="42" cy="42" r="42" fill="#8fc9ea"/>
+                <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#d9e4dd"/>
+                <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">TOPO</text>
+              </g>
+              <rect x="24" y="150" width="272" height="44" rx="12" fill="#ffffff" stroke="#e3edf2"/>
+              <text x="40" y="168" fontSize="10" fill="#567487" fontWeight="700">PBR maps:</text>
+              <text x="40" y="184" fontSize="10" fill="#567487">albedo (color) + normal (relief) + specular (reflection)</text>
+            </svg>
+            <p>Same sphere geometry, different texture inputs and material settings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     {/* ============================================================= */}
     {/* SLIDE 10: Azzahidi Aymen - Spherical Coordinates & Math */}
     {/* ============================================================= */}
@@ -580,6 +669,79 @@ export function SlidesContent() {
       </div>
     </section>
 
+
+    {/* ============================================================= */}
+    {/* SLIDE: Part 3 Visual Demo */}
+    {/* ============================================================= */}
+    <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Visual Concepts">
+      <div className="slide-header">
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Visual Concepts</span>
+        <h2 className="slide-title">Math & Geometry, Visualized</h2>
+      </div>
+      <div className="slide-body">
+        <div className="visual-grid-3">
+          <div className="visual-card">
+            <h3>Lat/Lon &rarr; XYZ</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Latitude longitude to XYZ diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <ellipse cx="145" cy="118" rx="72" ry="72" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <ellipse cx="145" cy="118" rx="72" ry="24" fill="none" stroke="#b7dced" strokeWidth="1.5"/>
+              <line x1="145" y1="30" x2="145" y2="206" stroke="#9bb4c4" strokeWidth="1.5"/>
+              <line x1="57" y1="118" x2="233" y2="118" stroke="#9bb4c4" strokeWidth="1.5"/>
+              <line x1="145" y1="118" x2="201" y2="74" stroke="#ff8a7a" strokeWidth="3"/>
+              <circle cx="201" cy="74" r="5" fill="#ff6a5f"/>
+              <path d="M145 88 A30 30 0 0 1 167 96" fill="none" stroke="#19a7e8" strokeWidth="2"/>
+              <text x="152" y="84" fontSize="11" fill="#19a7e8" fontWeight="800">phi</text>
+              <path d="M175 118 A30 30 0 0 0 168 100" fill="none" stroke="#67c516" strokeWidth="2"/>
+              <text x="176" y="108" fontSize="11" fill="#58a700" fontWeight="800">theta</text>
+              <text x="205" y="68" fontSize="11" fill="#d95a50" fontWeight="800">P(x,y,z)</text>
+              <text x="236" y="122" fontSize="10" fill="#567487">x/z</text>
+              <text x="148" y="40" fontSize="10" fill="#567487">y</text>
+            </svg>
+            <div className="formula-note">x = -r*sin(phi)*cos(theta)
+y =  r*cos(phi)
+z =  r*sin(phi)*sin(theta)</div>
+          </div>
+
+          <div className="visual-card">
+            <h3>Haversine Distance</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Haversine distance diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <circle cx="150" cy="112" r="68" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <path d="M102 72 A90 90 0 0 0 214 132" fill="none" stroke="#19a7e8" strokeWidth="4" strokeLinecap="round"/>
+              <circle cx="102" cy="72" r="5" fill="#67c516"/>
+              <circle cx="214" cy="132" r="5" fill="#ff6a5f"/>
+              <line x1="102" y1="72" x2="214" y2="132" stroke="#94aab8" strokeWidth="1.5" strokeDasharray="5 4"/>
+              <text x="72" y="64" fontSize="11" fill="#58a700" fontWeight="800">Guess</text>
+              <text x="220" y="136" fontSize="11" fill="#d95a50" fontWeight="800">Answer</text>
+              <text x="128" y="96" fontSize="11" fill="#1a7fb3" fontWeight="800">great-circle arc</text>
+              <text x="132" y="156" fontSize="10" fill="#7a94a3">chord (straight)</text>
+            </svg>
+            <div className="formula-note">a = sin?(?lat/2) + cos(lat1)*cos(lat2)*sin?(?lon/2)
+d = 2*R*asin(?a)</div>
+          </div>
+
+          <div className="visual-card">
+            <h3>Raycast + Surface Normal</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Raycasting and normal diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <circle cx="190" cy="120" r="58" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <rect x="28" y="92" width="34" height="24" rx="4" fill="#fff" stroke="#7a94a3"/>
+              <text x="34" y="108" fontSize="9" fill="#567487" fontWeight="700">cam</text>
+              <line x1="62" y1="104" x2="146" y2="92" stroke="#f5c400" strokeWidth="3"/>
+              <circle cx="146" cy="92" r="4" fill="#ff6a5f"/>
+              <line x1="146" y1="92" x2="118" y2="58" stroke="#67c516" strokeWidth="3"/>
+              <polygon points="118,58 124,68 112,66" fill="#67c516"/>
+              <text x="82" y="54" fontSize="11" fill="#58a700" fontWeight="800">normal</text>
+              <text x="70" y="128" fontSize="11" fill="#b07a00" fontWeight="700">ray</text>
+              <text x="152" y="88" fontSize="10" fill="#d95a50" fontWeight="700">hit point</text>
+              <text x="206" y="176" fontSize="10" fill="#567487">pin aligned to normal</text>
+            </svg>
+            <p>Raycast finds the hit point; the pin is oriented using the surface normal at that point.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     {/* ============================================================= */}
     {/* SLIDE 12: Azzahidi Aymen - Raycasting & Surface Pins */}
     {/* ============================================================= */}
