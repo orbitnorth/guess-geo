@@ -78,13 +78,20 @@ export function DuelRoundResult({
       {/* Advance Action */}
       {isFriendDuel && !isMatchOver && (
         <div className="duel-next-sync" aria-live="polite">
-          <span className="duel-next-sync-label">
-            {myNextReady && !opponentNextReady
-              ? 'You are ready. Waiting for opponent...'
-              : !myNextReady && opponentNextReady
-                ? 'Opponent is ready. Click Next!'
-                : 'Both players must click Next'}
-          </span>
+          <div className="duel-next-sync-main">
+            <span className="duel-next-sync-label">
+              {myNextReady && !opponentNextReady
+                ? 'You are ready. Waiting for opponent...'
+                : !myNextReady && opponentNextReady
+                  ? 'Opponent is ready — click Next!'
+                  : myNextReady && opponentNextReady
+                    ? 'Both ready! Starting next round...'
+                    : 'Both players must click Next'}
+            </span>
+            <span className="duel-next-sync-ready">
+              {(myNextReady ? 1 : 0) + (opponentNextReady ? 1 : 0)}/2 ready
+            </span>
+          </div>
           {typeof nextCountdown === 'number' && (
             <span className="duel-next-sync-timer">Auto next in {nextCountdown}s</span>
           )}
