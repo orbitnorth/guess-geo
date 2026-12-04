@@ -53,6 +53,7 @@ export function TextureRevealDemo() {
     const cycle = 7000
     const animate = (now) => {
       if (dead) return
+      if (mount.offsetParent === null) { frameId = requestAnimationFrame(animate); return }
       const t = ((now - start) % cycle) / cycle
       let prog = 0
       let label = 'Solid color'
@@ -154,6 +155,7 @@ export function LightingDemo() {
     const cycle = 6400
     const animate = (now) => {
       if (dead) return
+      if (mount.offsetParent === null) { frameId = requestAnimationFrame(animate); return }
       const t = ((now - start) % cycle) / cycle
       let label = 'Key light only'
       if (t < 0.25) { key.intensity = 2.2; fill.intensity = 0; rim.intensity = 0; label = 'Key light only' }

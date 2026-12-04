@@ -36,9 +36,9 @@ export function LatLonDemo() {
     const {renderer,scene,camera,cleanup,w,h} = makeRenderer(mount)
     camera.position.set(0.3,0.4,4.8)
 
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(1.35,40,40), new THREE.MeshStandardMaterial({color:'#b9dced', wireframe:true, transparent:true, opacity:0.45}))
+    const globe = new THREE.Mesh(new THREE.SphereGeometry(1.35,32,32), new THREE.MeshBasicMaterial({color:'#5aaed0', wireframe:true, transparent:true, opacity:0.7}))
     scene.add(globe)
-    const solid = new THREE.Mesh(new THREE.SphereGeometry(1.34,48,48), new THREE.MeshStandardMaterial({color:'#eaf7ff', roughness:0.9, metalness:0.05, transparent:true, opacity:0.55}))
+    const solid = new THREE.Mesh(new THREE.SphereGeometry(1.33,48,48), new THREE.MeshStandardMaterial({color:'#d9eef8', roughness:0.85, metalness:0.05}))
     scene.add(solid)
 
     const axisMat = (c)=> new THREE.LineBasicMaterial({color:c, transparent:true, opacity:0.8})
@@ -51,11 +51,11 @@ export function LatLonDemo() {
     const eq=[]; const mer=[]; for(let i=0;i<=96;i++){ const a=i/96*Math.PI*2; eq.push(new THREE.Vector3(Math.cos(a)*1.36,0,Math.sin(a)*1.36)); mer.push(new THREE.Vector3(0,Math.cos(a)*1.36,Math.sin(a)*1.36)); }
     ring(eq,0x8ec9e8); ring(mer,0x8ec9e8)
 
-    const pointGeo = new THREE.SphereGeometry(0.055,16,16)
-    const point = new THREE.Mesh(pointGeo,new THREE.MeshBasicMaterial({color:0xff5a4f}))
+    const pointGeo = new THREE.SphereGeometry(0.075,16,16)
+    const point = new THREE.Mesh(pointGeo,new THREE.MeshBasicMaterial({color:0xff4b4b}))
     scene.add(point)
     let lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,1,0)])
-    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({color:0xff8a7a}))
+    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({color:0xff6a5f}))
     scene.add(line)
 
     const points = [
@@ -68,6 +68,7 @@ export function LatLonDemo() {
     const start=performance.now()
     const tick=(now)=>{
       if(dead) return
+      if (mount.offsetParent === null) { raf=requestAnimationFrame(tick); return }
       const t=(now-start)/1000
       const idx = Math.floor(t/2.2) % points.length
       const p = points[idx]
@@ -133,13 +134,13 @@ export function HaversineDemo() {
     const startT=performance.now()
     const tick=(now)=>{
       if(dead) return
+      if (mount.offsetParent === null) { raf=requestAnimationFrame(tick); return }
       const t=((now-startT)%4200)/4200
       const sVal = t<0.2 ? 0.001 : t<0.75 ? (t-0.2)/0.55 : 1
       arc.scale.setScalar(Math.max(0.001,sVal))
       const next = 'Paris -> Rome: ' + Math.round(dist) + ' km'
       setInfo((prev)=> (prev===next?prev:next))
-      base.rotation.y += 0.003
-      wire.rotation.y += 0.003
+      // rotation stopped for clarity
       renderer.setSize(w(),h(),false); camera.aspect=w()/h(); camera.updateProjectionMatrix()
       renderer.render(scene,camera)
       raf=requestAnimationFrame(tick)
@@ -199,6 +200,7 @@ export function RaycastDemo() {
     const start=performance.now()
     const tick=(now)=>{
       if(dead) return
+      if (mount.offsetParent === null) { raf=requestAnimationFrame(tick); return }
       const t=((now-start)%4200)/4200
       const p = Math.min(1, t/0.35)
       const cur = rayOrigin.clone().lerp(hit, p)
@@ -211,10 +213,9 @@ export function RaycastDemo() {
       pin.visible = t>0.65
       const next = !showHit ? 'Casting ray...' : (!showNormal ? 'Hit point found' : (t>0.65 ? 'Pin aligned to normal' : 'Surface normal'))
       setInfo((prev)=> (prev===next?prev:next))
-      sphere.rotation.y += 0.0025
-      wire.rotation.y += 0.0025
-      pin.position.copy(hitLocal.clone().applyEuler(sphere.rotation))
-      const n2 = pin.position.clone().normalize()
+      // rotation stopped for clarity
+      pin.position.copy(hitLocal)
+      const n2 = normal.clone()
       pin.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), n2)
       normalLine.geometry.dispose(); normalLine.geometry = new THREE.BufferGeometry().setFromPoints([pin.position.clone(), pin.position.clone().add(n2.clone().multiplyScalar(0.9))])
       normalTip.position.copy(pin.position.clone().add(n2.clone().multiplyScalar(0.9)))
