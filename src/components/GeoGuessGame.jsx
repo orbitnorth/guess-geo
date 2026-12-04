@@ -280,7 +280,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   // ------------------------------------------------------------------
   const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
     let chosenBot = bot || DUEL_BOTS[1]
-    let freshDeck = buildDeck()
+    let freshDeck = buildDeckFromSeed(String(Date.now() + Math.random()), 7)
     let nextRoomCode = ''
     let nextIsHost = true
 
@@ -405,9 +405,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   }, [phase, guess, duelBot, location, duelRound])
 
   const submitFriendGuess = useCallback(async (guessToSubmit) => {
-    if (!duelRoomCode || !location) return
+    if (!duelRoomCode || !location) return false
     try {
-      await fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
+      const res = await fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -418,8 +418,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           location: { lat: location.lat, lon: location.lon },
         }),
       })
+      return res.ok
     } catch {
-      // Polling will recover state
+      return false
     }
   }, [duelRoomCode, duelIsHost, duelRound, location])
 
@@ -431,7 +432,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     if (duelRoomCode) {
       if (!friendGuessSubmittedRef.current) {
         friendGuessSubmittedRef.current = true
-        submitFriendGuess(guess)
+        submitFriendGuess(guess).then((ok) => {
+          if (!ok) friendGuessSubmittedRef.current = false
+        })
       }
       return
     }
@@ -558,7 +561,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       if (duelTimeLeft === 0 && !friendGuessSubmittedRef.current) {
         friendGuessSubmittedRef.current = true
         setP1LockedIn(true)
-        submitFriendGuess(guess)
+        submitFriendGuess(guess).then((ok) => {
+          if (!ok) friendGuessSubmittedRef.current = false
+        })
       }
       return
     }
@@ -590,6 +595,14 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
 
       if (phase === 'duel_guessing') {
         if (oppGuess) setP2LockedIn(true)
+        if (myGuess) setP1LockedIn(true)
+
+        if (!myGuess && p1LockedIn && !friendGuessSubmittedRef.current) {
+          friendGuessSubmittedRef.current = true
+          submitFriendGuess(guess).then((ok) => {
+            if (!ok) friendGuessSubmittedRef.current = false
+          })
+        }
 
         if ((gs.phase === 'revealing' || gs.phase === 'match_over') && gs.roundResult && !duelRevealHandledRef.current) {
           duelRevealHandledRef.current = true
@@ -699,7 +712,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       cancelled = true
       if (duelPollRef.current) clearInterval(duelPollRef.current)
     }
-  }, [gameMode, duelRoomCode, duelIsHost, phase, duelRound, deck.length, guess, location])
+  }, [gameMode, duelRoomCode, duelIsHost, phase, duelRound, deck.length, guess, location, p1LockedIn, submitFriendGuess])
 
   const handleStart = () => {
     sound.unlock()
@@ -779,7 +792,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setPhase('guessing')
     engineRef.current?.startRound()
     sound.roundStart()
-  }, [roundIndex, deck.length, token, totalScore, results])
+  }, [roundIndex, deck.length, token, totalScore, results, user])
 
   const handleRestart = useCallback(() => {
     const nextDeck = buildDeck(deck.map((item) => item.id))
