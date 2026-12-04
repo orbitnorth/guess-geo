@@ -6285,3 +6285,179 @@ kbd {
 [data-theme="dark"] .score-block {
   background: #162636;
 }
+
+/* Dark mode: remaining surfaces */
+[data-theme="dark"] .account-modal,
+[data-theme="dark"] .modal-container {
+  background: #142230;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+  background: #142230;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .friend-code-input,
+[data-theme="dark"] .friend-share-input {
+  background: #0f1a24;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .form-input:focus,
+[data-theme="dark"] .friend-code-input:focus {
+  background: #12202c;
+  border-color: #4aa8d8;
+  box-shadow: 0 0 0 4px rgba(74, 168, 216, 0.12);
+}
+
+[data-theme="dark"] .form-input::placeholder,
+[data-theme="dark"] .friend-code-input::placeholder {
+  color: #6f8ca0;
+}
+
+[data-theme="dark"] .profile-stat-box,
+[data-theme="dark"] .setting-card,
+[data-theme="dark"] .settings-section,
+[data-theme="dark"] .leaderboard-row,
+[data-theme="dark"] .leaderboard-item,
+[data-theme="dark"] .invite-card,
+[data-theme="dark"] .lobby-card,
+[data-theme="dark"] .duel-player-chip,
+[data-theme="dark"] .duel-players-strip,
+[data-theme="dark"] .duel-vs-badge,
+[data-theme="dark"] .summary-action-btn,
+[data-theme="dark"] .btn-paste-code,
+[data-theme="dark"] .photo-meta,
+[data-theme="dark"] .minimized-location,
+[data-theme="dark"] .round-pill,
+[data-theme="dark"] .lightbox-figure {
+  background: #162636;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .leaderboard-row:hover,
+[data-theme="dark"] .leaderboard-item:hover,
+[data-theme="dark"] .lobby-card:hover,
+[data-theme="dark"] .btn-paste-code:hover,
+[data-theme="dark"] .summary-action-btn:hover {
+  background: #1a2d40;
+}
+
+[data-theme="dark"] .duel-tab-btn {
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .duel-tab-btn.active {
+  background: #1a2d40;
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+[data-theme="dark"] .cartoon-avatar-card {
+  background: #162636;
+  border-color: var(--line);
+}
+[data-theme="dark"] .cartoon-avatar-card.is-selected {
+  background: #183224;
+  border-color: #58a700;
+}
+
+[data-theme="dark"] .auth-title,
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .profile-name,
+[data-theme="dark"] .duel-result-title,
+[data-theme="dark"] .lobby-card-title,
+[data-theme="dark"] .setting-label,
+[data-theme="dark"] .stat-val,
+[data-theme="dark"] .leaderboard-name,
+[data-theme="dark"] .summary-label {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .auth-subtitle,
+[data-theme="dark"] .modal-subtitle,
+[data-theme="dark"] .profile-joined,
+[data-theme="dark"] .lobby-card-desc,
+[data-theme="dark"] .setting-desc,
+[data-theme="dark"] .stat-label,
+[data-theme="dark"] .leaderboard-meta,
+[data-theme="dark"] .summary-value,
+[data-theme="dark"] .duel-result-row .stat-name {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .btn-ghost,
+[data-theme="dark"] .sound-btn,
+[data-theme="dark"] .map-controls button,
+[data-theme="dark"] .lightbox-close,
+[data-theme="dark"] .minimized-expand-btn {
+  background: #162636;
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .btn-ghost:hover,
+[data-theme="dark"] .sound-btn:hover,
+[data-theme="dark"] .lightbox-close:hover,
+[data-theme="dark"] .minimized-expand-btn:hover {
+  background: #1a2d40;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .result-card {
+  background: #142230;
+  color: var(--ink);
+}
+[data-theme="dark"] .result-card .place,
+[data-theme="dark"] .result-card .detail-value {
+  color: var(--ink);
+}
+[data-theme="dark"] .result-card .place-context,
+[data-theme="dark"] .result-card .detail-label,
+[data-theme="dark"] .result-card .place-sub {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .photo-panel {
+  background: #142230;
+}
+[data-theme="dark"] .photo-caption,
+[data-theme="dark"] .photo-meta,
+[data-theme="dark"] .panel-kicker {
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .photo-caption strong,
+[data-theme="dark"] .panel-kicker {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .round-dot {
+  background: #162636;
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .final-screen-summary,
+[data-theme="dark"] .summary-row {
+  background: #162636;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .invite-card {
+  background: #142230;
+}
+
+[data-theme="dark"] .duel-wait-pill {
+  background: rgba(20, 34, 48, 0.96);
+  color: var(--ink);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+[data-theme="dark"] .hero-cta-group .btn-ghost {
+  background: #162636;
+}
