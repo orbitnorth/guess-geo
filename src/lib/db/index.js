@@ -91,6 +91,7 @@ export function initDb() {
         guest_avatar TEXT,
         guest_ready INTEGER DEFAULT 0,
         status TEXT DEFAULT 'waiting',
+        game_state TEXT,
         updated_at TEXT NOT NULL
       );
 
@@ -118,6 +119,13 @@ export function initDb() {
     }
     if (!scoreCols.includes('player_avatar')) {
       sqlite.exec(`ALTER TABLE scores ADD COLUMN player_avatar TEXT;`)
+    }
+
+    // Ensure duel_rooms has game_state for live multiplayer sync
+    const duelInfo = sqlite.pragma('table_info(duel_rooms)')
+    const duelCols = duelInfo.map((col) => col.name)
+    if (!duelCols.includes('game_state')) {
+      sqlite.exec(`ALTER TABLE duel_rooms ADD COLUMN game_state TEXT;`)
     }
 
     // Backfill existing guest scores without player_name

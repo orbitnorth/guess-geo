@@ -77,12 +77,17 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const [isDuelMatchOver, setIsDuelMatchOver] = useState(false)
   const [duelWinner, setDuelWinner] = useState(null)
   const [initialDuelCode, setInitialDuelCode] = useState(() => initialDuelRoom || '')
+  const [duelRoomCode, setDuelRoomCode] = useState('')
+  const [duelIsHost, setDuelIsHost] = useState(true)
 
   const botGuessRef = useRef(null)
   const duelTimerRef = useRef(null)
   const botTimerRef = useRef(null)
   const duelOutcomeRef = useRef(null)
+  const duelPollRef = useRef(null)
   const inviteHandledRef = useRef(false)
+  const duelRevealHandledRef = useRef(false)
+  const friendGuessSubmittedRef = useRef(false)
 
   const stageRef = useRef(null)
   const confirmRef = useRef(null)
@@ -201,29 +206,42 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     let nextP1Hp = p1Hp
     let nextP2Hp = p2Hp
 
-    if (outcome.winner === 'p1') {
-      nextP2Hp = Math.max(0, p2Hp - outcome.p2Damage)
-      setP2Hp(nextP2Hp)
-      sound.damage?.()
-    } else if (outcome.winner === 'p2') {
-      nextP1Hp = Math.max(0, p1Hp - outcome.p1Damage)
-      setP1Hp(nextP1Hp)
-      sound.damage?.()
+    if (duelRoomCode && typeof outcome.matchOver === 'boolean') {
+      // Friend duel: server already computed HP and match state.
+      if (outcome.winner === 'p1' || outcome.winner === 'p2') {
+        sound.damage?.()
+      } else {
+        sound.result?.('okay')
+      }
+      setIsDuelMatchOver(outcome.matchOver)
+      if (outcome.matchOver) {
+        setDuelWinner(outcome.matchWinner === 'p1' ? 'p1' : outcome.matchWinner === 'p2' ? 'p2' : (p1Hp > p2Hp ? 'p1' : 'p2'))
+      }
     } else {
-      sound.result?.('okay')
-    }
+      if (outcome.winner === 'p1') {
+        nextP2Hp = Math.max(0, p2Hp - outcome.p2Damage)
+        setP2Hp(nextP2Hp)
+        sound.damage?.()
+      } else if (outcome.winner === 'p2') {
+        nextP1Hp = Math.max(0, p1Hp - outcome.p1Damage)
+        setP1Hp(nextP1Hp)
+        sound.damage?.()
+      } else {
+        sound.result?.('okay')
+      }
 
-    const matchOver = nextP1Hp <= 0 || nextP2Hp <= 0 || duelRound >= 7
-    setIsDuelMatchOver(matchOver)
-    if (matchOver) {
-      setDuelWinner(nextP1Hp > nextP2Hp ? 'p1' : 'p2')
+      const matchOver = nextP1Hp <= 0 || nextP2Hp <= 0 || duelRound >= 7
+      setIsDuelMatchOver(matchOver)
+      if (matchOver) {
+        setDuelWinner(nextP1Hp > nextP2Hp ? 'p1' : 'p2')
+      }
     }
 
     const reactionCategory = outcome.winner === 'p1' ? 'duel_win' : outcome.winner === 'p2' ? 'duel_loss' : 'okay'
     const reaction = sound.playReaction(reactionCategory)
     setDuelRoundResult({ ...outcome, reaction })
     setPhase('duel_result')
-  }, [p1Hp, p2Hp, duelRound])
+  }, [p1Hp, p2Hp, duelRound, duelRoomCode])
 
   const handleRevealComplete = useCallback(() => {
     if (gameMode === 'duel') {
@@ -263,9 +281,13 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
     let chosenBot = bot || DUEL_BOTS[1]
     let freshDeck = buildDeck()
+    let nextRoomCode = ''
+    let nextIsHost = true
 
     if (opponentType === 'friend' && roomCode) {
       const cleanCode = String(roomCode).trim()
+      nextRoomCode = cleanCode
+      nextIsHost = Boolean(isHost)
       freshDeck = buildDeckFromSeed(cleanCode, 7)
       const shortCode = cleanCode.length > 8 ? cleanCode.slice(0, 8) : cleanCode
       chosenBot = {
@@ -287,6 +309,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setDeck(freshDeck)
     setGameMode('duel')
     setDuelBot(chosenBot)
+    setDuelRoomCode(nextRoomCode)
+    setDuelIsHost(nextIsHost)
     setP1Hp(INITIAL_HP)
     setP2Hp(INITIAL_HP)
     setDuelRound(1)
@@ -299,6 +323,22 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setDuelWinner(null)
     setPhotoState('loading')
     setActiveModal(null)
+    duelRevealHandledRef.current = false
+    friendGuessSubmittedRef.current = false
+    duelOutcomeRef.current = null
+
+    if (nextRoomCode) {
+      fetch(`/api/duels/${encodeURIComponent(nextRoomCode)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'init_game',
+          role: nextIsHost ? 'host' : 'guest',
+          name: 'Explorer',
+          avatar: 'felix',
+        }),
+      }).catch(() => {})
+    }
 
     sound.unlock()
     sound.duelStart?.()
@@ -364,10 +404,37 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     sound.arc(0.55, 1.5)
   }, [phase, guess, duelBot, location, duelRound])
 
+  const submitFriendGuess = useCallback(async (guessToSubmit) => {
+    if (!duelRoomCode || !location) return
+    try {
+      await fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submit_guess',
+          role: duelIsHost ? 'host' : 'guest',
+          round: duelRound,
+          guess: guessToSubmit ? { lat: guessToSubmit.lat, lon: guessToSubmit.lon } : null,
+          location: { lat: location.lat, lon: location.lon },
+        }),
+      })
+    } catch {
+      // Polling will recover state
+    }
+  }, [duelRoomCode, duelIsHost, duelRound, location])
+
   const handleConfirmDuel = useCallback(() => {
     if (!guess || phase !== 'duel_guessing') return
     setP1LockedIn(true)
     sound.confirm()
+
+    if (duelRoomCode) {
+      if (!friendGuessSubmittedRef.current) {
+        friendGuessSubmittedRef.current = true
+        submitFriendGuess(guess)
+      }
+      return
+    }
 
     if (p2LockedIn) {
       handleDuelReveal()
@@ -377,7 +444,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         setP2LockedIn(true)
       }, Math.min(5000, duelTimeLeft * 1000))
     }
-  }, [guess, phase, p2LockedIn, duelTimeLeft, handleDuelReveal])
+  }, [guess, phase, p2LockedIn, duelTimeLeft, handleDuelReveal, duelRoomCode, submitFriendGuess])
 
   const handleNextDuelRound = useCallback(() => {
     if (isDuelMatchOver) {
@@ -388,6 +455,17 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       return
     }
 
+    if (duelRoomCode) {
+      fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'next_round',
+          role: duelIsHost ? 'host' : 'guest',
+        }),
+      }).catch(() => {})
+    }
+
     const nextRound = duelRound + 1
     setDuelRound(nextRound)
     setRoundIndex((i) => (i + 1) % deck.length)
@@ -396,10 +474,12 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setP2LockedIn(false)
     setDuelRoundResult(null)
     setPhotoState('loading')
+    duelRevealHandledRef.current = false
+    friendGuessSubmittedRef.current = false
     setPhase('duel_guessing')
     sound.roundStart?.()
     engineRef.current?.startRound()
-  }, [isDuelMatchOver, duelWinner, duelRound, deck.length])
+  }, [isDuelMatchOver, duelWinner, duelRound, deck.length, duelRoomCode, duelIsHost])
 
   const handleLeaveDuel = useCallback(() => {
     if (duelTimerRef.current) clearInterval(duelTimerRef.current)
@@ -416,13 +496,21 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setDuelTimeLeft(15)
     setP1LockedIn(false)
     setP2LockedIn(false)
+    duelRevealHandledRef.current = false
+    friendGuessSubmittedRef.current = false
 
-    const botGuess = generateBotGuess(duelBot, location)
-    botGuessRef.current = botGuess
+    const isFriendDuel = Boolean(duelRoomCode)
 
-    botTimerRef.current = setTimeout(() => {
-      setP2LockedIn(true)
-    }, botGuess.thinkTimeSec * 1000)
+    if (!isFriendDuel) {
+      const botGuess = generateBotGuess(duelBot, location)
+      botGuessRef.current = botGuess
+
+      botTimerRef.current = setTimeout(() => {
+        setP2LockedIn(true)
+      }, botGuess.thinkTimeSec * 1000)
+    } else {
+      botGuessRef.current = null
+    }
 
     duelTimerRef.current = setInterval(() => {
       setDuelTimeLeft((prev) => {
@@ -440,16 +528,137 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       if (duelTimerRef.current) clearInterval(duelTimerRef.current)
       if (botTimerRef.current) clearTimeout(botTimerRef.current)
     }
-  }, [gameMode, phase, duelRound, duelBot, location])
+  }, [gameMode, phase, duelRound, duelBot, location, duelRoomCode])
 
   // Reveal duel round when both players lock in or timer hits 0
   useEffect(() => {
     if (gameMode !== 'duel' || phase !== 'duel_guessing') return
 
+    if (duelRoomCode) {
+      if (duelTimeLeft === 0 && !friendGuessSubmittedRef.current) {
+        friendGuessSubmittedRef.current = true
+        setP1LockedIn(true)
+        submitFriendGuess(guess)
+      }
+      return
+    }
+
     if ((p1LockedIn && p2LockedIn) || duelTimeLeft === 0) {
       handleDuelReveal()
     }
-  }, [p1LockedIn, p2LockedIn, duelTimeLeft, gameMode, phase, handleDuelReveal])
+  }, [p1LockedIn, p2LockedIn, duelTimeLeft, gameMode, phase, handleDuelReveal, duelRoomCode, guess, submitFriendGuess])
+
+  // Poll friend duel room for live multiplayer state
+  useEffect(() => {
+    if (gameMode !== 'duel' || !duelRoomCode) return
+    if (!['duel_guessing', 'duel_revealing', 'duel_result'].includes(phase)) return
+
+    let cancelled = false
+
+    const applyServerState = (room) => {
+      const gs = room?.gameState
+      if (!gs || cancelled) return
+
+      const myRoleIsHost = duelIsHost
+      const myGuess = myRoleIsHost ? gs.p1Guess : gs.p2Guess
+      const oppGuess = myRoleIsHost ? gs.p2Guess : gs.p1Guess
+      const myHp = myRoleIsHost ? gs.p1Hp : gs.p2Hp
+      const oppHp = myRoleIsHost ? gs.p2Hp : gs.p1Hp
+
+      if (typeof myHp === 'number') setP1Hp(myHp)
+      if (typeof oppHp === 'number') setP2Hp(oppHp)
+
+      if (phase === 'duel_guessing') {
+        if (oppGuess) setP2LockedIn(true)
+
+        if ((gs.phase === 'revealing' || gs.phase === 'match_over') && gs.roundResult && !duelRevealHandledRef.current) {
+          duelRevealHandledRef.current = true
+          if (duelTimerRef.current) clearInterval(duelTimerRef.current)
+          if (botTimerRef.current) clearTimeout(botTimerRef.current)
+
+          const serverResult = gs.roundResult
+          const p1Km = myRoleIsHost ? serverResult.p1Km : serverResult.p2Km
+          const p2Km = myRoleIsHost ? serverResult.p2Km : serverResult.p1Km
+          const p1Damage = myRoleIsHost ? serverResult.p1Damage : serverResult.p2Damage
+          const p2Damage = myRoleIsHost ? serverResult.p2Damage : serverResult.p1Damage
+          const winner = serverResult.winner === 'tie'
+            ? 'tie'
+            : (myRoleIsHost ? serverResult.winner : (serverResult.winner === 'p1' ? 'p2' : 'p1'))
+
+          const mappedResult = {
+            roundNumber: serverResult.roundNumber,
+            multiplier: serverResult.multiplier,
+            p1Km,
+            p2Km,
+            diffKm: serverResult.diffKm,
+            winner,
+            p1Damage,
+            p2Damage,
+            matchOver: Boolean(serverResult.matchOver),
+            matchWinner: myRoleIsHost
+              ? serverResult.matchWinner
+              : serverResult.matchWinner === 'p1'
+                ? 'p2'
+                : serverResult.matchWinner === 'p2'
+                  ? 'p1'
+                  : serverResult.matchWinner,
+          }
+
+          duelOutcomeRef.current = mappedResult
+          setP1Hp(myHp)
+          setP2Hp(oppHp)
+          setPhase('duel_revealing')
+
+          const p1Coord = (myGuess && typeof myGuess.lat === 'number') ? myGuess : (guess || { lat: 0, lon: 0 })
+          const p2Coord = (oppGuess && typeof oppGuess.lat === 'number') ? oppGuess : { lat: 0, lon: 0 }
+          const revealLocation = serverResult.location || location
+
+          engineRef.current?.revealDuel({
+            p1: { lat: p1Coord.lat, lon: p1Coord.lon, color: 0x1cb0f6 },
+            p2: { lat: p2Coord.lat, lon: p2Coord.lon, color: 0xff4b4b },
+            location: revealLocation,
+          })
+
+          sound.pop(0.5)
+          sound.arc(0.55, 1.5)
+        }
+      }
+
+      if (phase === 'duel_result' && gs.phase === 'guessing' && gs.round === duelRound + 1) {
+        // Opponent advanced to next round - sync
+        setDuelRound(gs.round)
+        setRoundIndex((i) => Math.min(deck.length - 1, i + 1))
+        setGuess(null)
+        setP1LockedIn(false)
+        setP2LockedIn(false)
+        setDuelRoundResult(null)
+        setPhotoState('loading')
+        duelRevealHandledRef.current = false
+        friendGuessSubmittedRef.current = false
+        setPhase('duel_guessing')
+        engineRef.current?.startRound()
+      }
+    }
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, { cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!cancelled) applyServerState(data.room)
+      } catch {
+        // ignore polling errors
+      }
+    }
+
+    poll()
+    duelPollRef.current = setInterval(poll, 1200)
+
+    return () => {
+      cancelled = true
+      if (duelPollRef.current) clearInterval(duelPollRef.current)
+    }
+  }, [gameMode, duelRoomCode, duelIsHost, phase, duelRound, deck.length, guess, location])
 
   const handleStart = () => {
     sound.unlock()
