@@ -8,6 +8,7 @@ export function DuelHud({
   p2 = {},
   timeLeft = 15,
   roundNumber = 1,
+  totalRounds = 5,
   multiplier = 1.0,
   phase = 'duel_guessing',
   onLeaveDuel,
@@ -74,7 +75,7 @@ export function DuelHud({
       <div className="duel-center-status">
         <div className="duel-center-badges">
           <span className="duel-round-pill">
-            Round {roundNumber}
+            Round {roundNumber}/{totalRounds}
           </span>
           <span className={`duel-mult-pill ${multiplier > 1.4 ? 'is-sudden-death' : ''}`}>
             {multiplier.toFixed(1)}x {multiplier >= 2 ? 'SUDDEN DEATH' : 'DMG'}

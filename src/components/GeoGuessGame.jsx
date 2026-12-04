@@ -1033,6 +1033,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           }}
           timeLeft={duelTimeLeft}
           roundNumber={duelRound}
+          totalRounds={5}
           multiplier={getRoundMultiplier(duelRound)}
           phase={phase}
           onLeaveDuel={handleLeaveDuel}
