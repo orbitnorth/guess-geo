@@ -468,7 +468,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
 
     const nextRound = duelRound + 1
     setDuelRound(nextRound)
-    setRoundIndex((i) => (i + 1) % deck.length)
+    setRoundIndex(Math.max(0, Math.min(deck.length - 1, nextRound - 1)))
     setGuess(null)
     setP1LockedIn(false)
     setP2LockedIn(false)
@@ -484,8 +484,28 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const handleLeaveDuel = useCallback(() => {
     if (duelTimerRef.current) clearInterval(duelTimerRef.current)
     if (botTimerRef.current) clearTimeout(botTimerRef.current)
+    if (duelPollRef.current) clearInterval(duelPollRef.current)
     engineRef.current?.clearMarkers()
     setGameMode('solo')
+    setDuelRoomCode('')
+    setDuelIsHost(true)
+    setP1Hp(INITIAL_HP)
+    setP2Hp(INITIAL_HP)
+    setDuelRound(1)
+    setDuelRoundResult(null)
+    setIsDuelMatchOver(false)
+    setDuelWinner(null)
+    setP1LockedIn(false)
+    setP2LockedIn(false)
+    setGuess(null)
+    setRoundIndex(0)
+    setResults([])
+    setTotalScore(0)
+    setScoreSaved(false)
+    duelRevealHandledRef.current = false
+    friendGuessSubmittedRef.current = false
+    duelOutcomeRef.current = null
+    setDeck(buildDeck())
     setPhase('intro')
   }, [])
 
@@ -624,10 +644,10 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         }
       }
 
-      if (phase === 'duel_result' && gs.phase === 'guessing' && gs.round === duelRound + 1) {
+      if (phase === 'duel_result' && gs.phase === 'guessing' && gs.round > duelRound) {
         // Opponent advanced to next round - sync
         setDuelRound(gs.round)
-        setRoundIndex((i) => Math.min(deck.length - 1, i + 1))
+        setRoundIndex(Math.max(0, Math.min(deck.length - 1, gs.round - 1)))
         setGuess(null)
         setP1LockedIn(false)
         setP2LockedIn(false)
@@ -663,6 +683,16 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const handleStart = () => {
     sound.unlock()
     sound.start()
+    const freshDeck = buildDeck()
+    setDeck(freshDeck)
+    setRoundIndex(0)
+    setRoundResult(null)
+    setResults([])
+    setTotalScore(0)
+    setGuess(null)
+    setPhotoCollapsed(false)
+    setPhotoState('loading')
+    setScoreSaved(false)
     setPhase('guessing')
     engineRef.current?.startRound()
   }

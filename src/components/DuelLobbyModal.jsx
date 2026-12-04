@@ -300,6 +300,20 @@ export function DuelLobbyModal({
     }
   }, [initialRoomCode])
 
+  // Reset transient match state when lobby opens
+  useEffect(() => {
+    if (!isOpen) return
+    hasStartedRef.current = false
+    countdownStartedRef.current = false
+    setCountdown(null)
+    setIsReady(false)
+    setRoomState(null)
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current)
+      countdownTimerRef.current = null
+    }
+  }, [isOpen])
+
   // Resolve avatars for display
   const hostAvatarData = getAvatarById(roomState?.hostAvatar || (currentRole === 'host' ? currentAvatar : 'felix'))
   const guestAvatarData = getAvatarById(roomState?.guestAvatar || (currentRole === 'guest' ? currentAvatar : 'aneka'))
