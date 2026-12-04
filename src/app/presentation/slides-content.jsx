@@ -738,13 +738,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     {/* SLIDE 16: Closing & Q&A Slide */}
     {/* ============================================================= */}
-    <section className="slide hero-slide" data-part="conclusion" data-speaker="Q&A & Demo">
-      <div className="hero-overline">WebGL ? Project Demonstration</div>
-      <h2 className="hero-main-title">Thank You! Any <span className="hero-title-gradient">Questions?</span></h2>
-      <p className="hero-sub-text">
-        Interactive 3D WebGL Globe ? Fullstack Next.js ? Scan or click below to play live
-      </p>
-
+    <section className="slide hero-slide" data-part="conclusion" data-speaker="Live Demo">
       <div className="cta-showcase-card">
         <div className="cta-qr-col">
           <div className="cta-qr-box">
