@@ -1098,6 +1098,19 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         </button>
       )}
 
+      {gameMode === 'duel' && phase === 'duel_guessing' && p1LockedIn && (
+        <div className="duel-wait-pill" role="status" aria-live="polite">
+          <span className="duel-wait-dot" aria-hidden="true" />
+          <span>
+            {p2LockedIn
+              ? 'Both locked in — revealing...'
+              : duelRoomCode
+                ? 'Guess locked. Waiting for opponent...'
+                : 'Guess locked. Waiting for opponent...'}
+          </span>
+        </div>
+      )}
+
       {/* Solo Result Card & Center Reaction Callout */}
       {gameMode === 'solo' && phase === 'result' && roundResult && (
         <>
