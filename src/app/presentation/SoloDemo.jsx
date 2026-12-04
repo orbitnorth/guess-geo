@@ -46,7 +46,7 @@ export function SoloDemo() {
         later(() => {
           if (cancelled) return
           setStep(1)
-          try { globe.flyTo(latLonToVector3(GUESS.lat, GUESS.lon, 8.2), 1.1) } catch {}
+          try { globe.flyTo(latLonToVector3(GUESS.lat, GUESS.lon, 11.8), 1.1) } catch {}
         }, 1200)
 
         later(() => {
@@ -68,8 +68,13 @@ export function SoloDemo() {
 
         later(() => {
           if (cancelled) return
+          try { globe.flyTo(latLonToVector3(ANSWER.lat, ANSWER.lon, 14.5), 1.4) } catch {}
+        }, 6200)
+
+        later(() => {
+          if (cancelled) return
           loop()
-        }, 8600)
+        }, 9800)
       }
 
       loop()
