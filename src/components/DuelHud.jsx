@@ -12,6 +12,7 @@ export function DuelHud({
   multiplier = 1.0,
   phase = 'duel_guessing',
   onLeaveDuel,
+  onOpenSettings,
 }) {
   const p1Avatar = getAvatarById(p1.avatar)
   const p2Avatar = getAvatarById(p2.avatar)
@@ -127,18 +128,31 @@ export function DuelHud({
         </div>
       </div>
 
-      {/* Pinned Exit Button */}
-      {onLeaveDuel && (
-        <button
-          type="button"
-          className="btn-duel-quit"
-          onClick={onLeaveDuel}
-          aria-label="Exit Duel"
-          title="Forfeit & Exit Duel"
-        >
-          <Icon name="x" size={16} strokeWidth={2.4} />
-        </button>
-      )}
+      {/* Pinned Exit / Settings Buttons */}
+      <div className="duel-top-actions">
+        {onOpenSettings && (
+          <button
+            type="button"
+            className="btn-duel-quit"
+            onClick={onOpenSettings}
+            aria-label="Settings"
+            title="Settings & Appearance"
+          >
+            <Icon name="settings" size={16} strokeWidth={2.2} />
+          </button>
+        )}
+        {onLeaveDuel && (
+          <button
+            type="button"
+            className="btn-duel-quit"
+            onClick={onLeaveDuel}
+            aria-label="Exit Duel"
+            title="Forfeit & Exit Duel"
+          >
+            <Icon name="x" size={16} strokeWidth={2.4} />
+          </button>
+        )}
+      </div>
     </header>
   )
 }

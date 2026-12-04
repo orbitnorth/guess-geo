@@ -1010,6 +1010,16 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
             >
               <Icon name={muted ? 'volumeOff' : 'volume'} size={19} strokeWidth={2.2} />
             </button>
+
+            <button
+              type="button"
+              className="sound-btn"
+              onClick={() => setActiveModal('settings')}
+              aria-label="Game settings"
+              title="Settings & Appearance"
+            >
+              <Icon name="settings" size={19} strokeWidth={2.2} />
+            </button>
           </div>
         </header>
       )}
@@ -1037,6 +1047,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           multiplier={getRoundMultiplier(duelRound)}
           phase={phase}
           onLeaveDuel={handleLeaveDuel}
+          onOpenSettings={() => setActiveModal('settings')}
         />
       )}
 
@@ -1253,16 +1264,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         onLogout={handleLogout}
       />
 
-      {/* Floating Settings Button in bottom-right corner */}
-      <button
-        type="button"
-        className="btn-settings-corner"
-        onClick={() => setActiveModal('settings')}
-        aria-label="Game Settings"
-        title="Settings & Appearance"
-      >
-        <Icon name="settings" size={24} strokeWidth={2.2} />
-      </button>
+
 
       <SettingsModal
         isOpen={activeModal === 'settings'}
