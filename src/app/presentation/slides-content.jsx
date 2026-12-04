@@ -1,6 +1,5 @@
 import { SoloDemo } from './SoloDemo'
 import { TextureRevealDemo, LightingDemo } from './Part2Demos'
-import { LatLonDemo, HaversineDemo, RaycastDemo } from './Part3Demos'
 
 export function SlidesContent() {
   return (
@@ -727,84 +726,73 @@ export function SlidesContent() {
 
 
     {/* ============================================================= */}
-    {/* SLIDE: Part 3 Lat/Lon Demo */}
+    {/* SLIDE: Part 3 Visual Demo */}
     {/* ============================================================= */}
-    <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Lat/Lon Demo">
+    <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Visual Concepts">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Math Demo</span>
-        <h2 className="slide-title">Lat/Lon to 3D Vector (Animated)</h2>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Visual Concepts</span>
+        <h2 className="slide-title">Math & Geometry, Visualized</h2>
       </div>
       <div className="slide-body">
-        <div className="layout-split">
+        <div className="visual-grid-3">
           <div className="visual-card">
-            <h3>3D coordinate mapping</h3>
-            <LatLonDemo />
-          </div>
-          <div className="card">
-            <h3>What this demo shows</h3>
+            <h3>Lat/Lon &rarr; XYZ</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Latitude longitude to XYZ diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <ellipse cx="145" cy="118" rx="72" ry="72" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <ellipse cx="145" cy="118" rx="72" ry="24" fill="none" stroke="#b7dced" strokeWidth="1.5"/>
+              <line x1="145" y1="30" x2="145" y2="206" stroke="#9bb4c4" strokeWidth="1.5"/>
+              <line x1="57" y1="118" x2="233" y2="118" stroke="#9bb4c4" strokeWidth="1.5"/>
+              <line x1="145" y1="118" x2="201" y2="74" stroke="#ff8a7a" strokeWidth="3"/>
+              <circle cx="201" cy="74" r="5" fill="#ff6a5f"/>
+              <path d="M145 88 A30 30 0 0 1 167 96" fill="none" stroke="#19a7e8" strokeWidth="2"/>
+              <text x="152" y="84" fontSize="11" fill="#19a7e8" fontWeight="800">phi</text>
+              <path d="M175 118 A30 30 0 0 0 168 100" fill="none" stroke="#67c516" strokeWidth="2"/>
+              <text x="176" y="108" fontSize="11" fill="#58a700" fontWeight="800">theta</text>
+              <text x="205" y="68" fontSize="11" fill="#d95a50" fontWeight="800">P(x,y,z)</text>
+              <text x="236" y="122" fontSize="10" fill="#567487">x/z</text>
+              <text x="148" y="40" fontSize="10" fill="#567487">y</text>
+            </svg>
             <div className="formula-note">x = -r*sin(phi)*cos(theta)
 y =  r*cos(phi)
 z =  r*sin(phi)*sin(theta)</div>
-            <ul className="feature-list">
-              <li><span className="bullet-check">&#10003;</span> <strong>Latitude/longitude</strong> become a 3D point on the sphere.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>The red point</strong> moves to real locations (Paris, Tokyo, Sydney, New York).</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>The vector</strong> shows the direction from globe center to that point.</li>
-            </ul>
           </div>
-        </div>
-      </div>
-    </section>
 
-    {/* ============================================================= */}
-    {/* SLIDE: Part 3 Haversine Demo */}
-    {/* ============================================================= */}
-    <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Haversine Demo">
-      <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Math Demo</span>
-        <h2 className="slide-title">Haversine Distance (Animated)</h2>
-      </div>
-      <div className="slide-body">
-        <div className="layout-split">
           <div className="visual-card">
-            <h3>Great-circle distance</h3>
-            <HaversineDemo />
-          </div>
-          <div className="card">
-            <h3>What this demo shows</h3>
+            <h3>Haversine Distance</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Haversine distance diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <circle cx="150" cy="112" r="68" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <path d="M102 72 A90 90 0 0 0 214 132" fill="none" stroke="#19a7e8" strokeWidth="4" strokeLinecap="round"/>
+              <circle cx="102" cy="72" r="5" fill="#67c516"/>
+              <circle cx="214" cy="132" r="5" fill="#ff6a5f"/>
+              <line x1="102" y1="72" x2="214" y2="132" stroke="#94aab8" strokeWidth="1.5" strokeDasharray="5 4"/>
+              <text x="72" y="64" fontSize="11" fill="#58a700" fontWeight="800">Guess</text>
+              <text x="220" y="136" fontSize="11" fill="#d95a50" fontWeight="800">Answer</text>
+              <text x="128" y="96" fontSize="11" fill="#1a7fb3" fontWeight="800">great-circle arc</text>
+              <text x="132" y="156" fontSize="10" fill="#7a94a3">chord (straight)</text>
+            </svg>
             <div className="formula-note">a = sin?(?lat/2) + cos(lat1)*cos(lat2)*sin?(?lon/2)
 d = 2*R*asin(?a)</div>
-            <ul className="feature-list">
-              <li><span className="bullet-check">&#10003;</span> <strong>Two points</strong> (guess/answer) are placed on the globe.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>Arc animation</strong> shows the great-circle path on the sphere.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>Haversine</strong> gives the real distance used for scoring.</li>
-            </ul>
           </div>
-        </div>
-      </div>
-    </section>
 
-    {/* ============================================================= */}
-    {/* SLIDE: Part 3 Raycast Demo */}
-    {/* ============================================================= */}
-    <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Raycast Demo">
-      <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Geometry Demo</span>
-        <h2 className="slide-title">Raycasting & Normal (Animated)</h2>
-      </div>
-      <div className="slide-body">
-        <div className="layout-split">
           <div className="visual-card">
-            <h3>Raycast hit + pin alignment</h3>
-            <RaycastDemo />
-          </div>
-          <div className="card">
-            <h3>What this demo shows</h3>
-            <ul className="feature-list">
-              <li><span className="bullet-check">&#10003;</span> <strong>Ray:</strong> a line is cast from camera direction toward the globe surface.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>Hit point:</strong> intersection gives the exact 3D point on the sphere.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>Normal:</strong> outward direction at hit point is used to orient the pin.</li>
-              <li><span className="bullet-check">&#10003;</span> <strong>Result:</strong> the pin stands naturally on the globe surface.</li>
-            </ul>
+            <h3>Raycast + Surface Normal</h3>
+            <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Raycasting and normal diagram">
+              <rect width="320" height="220" fill="#f7fcff"/>
+              <circle cx="190" cy="120" r="58" fill="#eaf7ff" stroke="#8ec9e8" strokeWidth="2"/>
+              <rect x="28" y="92" width="34" height="24" rx="4" fill="#fff" stroke="#7a94a3"/>
+              <text x="34" y="108" fontSize="9" fill="#567487" fontWeight="700">cam</text>
+              <line x1="62" y1="104" x2="146" y2="92" stroke="#f5c400" strokeWidth="3"/>
+              <circle cx="146" cy="92" r="4" fill="#ff6a5f"/>
+              <line x1="146" y1="92" x2="118" y2="58" stroke="#67c516" strokeWidth="3"/>
+              <polygon points="118,58 124,68 112,66" fill="#67c516"/>
+              <text x="82" y="54" fontSize="11" fill="#58a700" fontWeight="800">normal</text>
+              <text x="70" y="128" fontSize="11" fill="#b07a00" fontWeight="700">ray</text>
+              <text x="152" y="88" fontSize="10" fill="#d95a50" fontWeight="700">hit point</text>
+              <text x="206" y="176" fontSize="10" fill="#567487">pin aligned to normal</text>
+            </svg>
+            <p>Raycast finds the hit point; the pin is oriented using the surface normal at that point.</p>
           </div>
         </div>
       </div>
