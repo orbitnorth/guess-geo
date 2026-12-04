@@ -4,7 +4,8 @@ import locations from '@/data/locations.json'
 import { latLonToVector3 } from '@/game/geo'
 
 const ANSWER = locations.find((l) => l.id === 'eiffel') || locations[0]
-const GUESS = { lat: 50.8503, lon: 4.3517 } // Brussels (close but wrong)
+const GUESS = { lat: 40.7128, lon: -74.006 } // New York (far, shows distance arc)
+const MID_VIEW = { lat: 45, lon: -35 }
 const STEPS = ['observe', 'rotate', 'place', 'confirm', 'reveal']
 
 export function SoloDemo() {
@@ -68,7 +69,7 @@ export function SoloDemo() {
 
         later(() => {
           if (cancelled) return
-          try { globe.flyTo(latLonToVector3(ANSWER.lat, ANSWER.lon, 14.5), 1.4) } catch {}
+          try { globe.flyTo(latLonToVector3(MID_VIEW.lat, MID_VIEW.lon, 18.5), 1.4) } catch {}
         }, 6200)
 
         later(() => {
@@ -123,8 +124,8 @@ export function SoloDemo() {
           {step === 3 && <div className="demo-confirm-pop">Guess locked in</div>}
           {step === 4 && (
             <div className="demo-score-pop">
-              <strong>4,985 pts</strong>
-              <span>Close guess</span>
+              <strong>1,247 pts</strong>
+              <span>5,837 km away</span>
             </div>
           )}
         </div>
