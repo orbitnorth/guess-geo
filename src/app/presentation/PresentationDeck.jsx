@@ -45,6 +45,27 @@ export function PresentationDeck() {
   }
 
   useEffect(() => {
+    let globe = null
+    let cancelled = false
+    const mount = viewportRef.current?.querySelector('[data-globe-mount="true"]')
+    if (mount) {
+      import('@/game/GlobeEngine').then(({ GlobeEngine }) => {
+        if (cancelled || !mount.isConnected) return
+        globe = new GlobeEngine(mount, { initialTexture: 'day' })
+        globe.setInteractive?.(false)
+        globe.startRound?.()
+        if (globe.controls) {
+          globe.controls.autoRotate = true
+          globe.controls.autoRotateSpeed = 0.8
+          globe.controls.enableZoom = false
+          globe.controls.enablePan = false
+        }
+      }).catch(() => {})
+    }
+    return () => { cancelled = true; try { globe?.dispose?.() } catch {} }
+  }, [])
+
+  useEffect(() => {
     const slides = getSlides()
     setTotal(slides.length)
     showSlide(0)

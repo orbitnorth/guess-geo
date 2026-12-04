@@ -1,3 +1,5 @@
+import { SoloDemo } from './SoloDemo'
+
 export function SlidesContent() {
   return (
     <>
@@ -7,23 +9,15 @@ export function SlidesContent() {
     {/* SLIDE 1: Title Slide (Fullscreen Overview) */}
     {/* ============================================================= */}
     <section className="slide hero-slide active" data-part="intro" data-speaker="Project Introduction">
-      <div className="hero-overline">WebGL ? Three.js ? Academic Project</div>
-
-      <h1 className="hero-main-title">GeoGuess <span className="hero-title-gradient">Globe 3D</span></h1>
-
-      <p className="hero-sub-text">
-        An interactive WebGL 3D geography exploration and real-time 1v1 battle duel engine built with Three.js, React
-        19, and Next.js.
-      </p>
-
-      <div className="hero-meta-row">
-        <span>Three.js WebGL2</span>
-        <span className="hero-meta-dot">?</span>
-        <span>Custom GLSL Shaders</span>
-        <span className="hero-meta-dot">?</span>
-        <span>1v1 Battle Arena</span>
-        <span className="hero-meta-dot">?</span>
-        <span>Spherical Trigonometry</span>
+      <div className="hero-globe-bg" aria-hidden="true">
+        <div className="hero-globe-canvas" data-globe-mount="true" aria-label="3D globe preview"></div>
+      </div>
+      <div className="hero-copy hero-copy-front">
+        <div className="hero-overline">WebGL ? Three.js ? Academic Project</div>
+        <h1 className="hero-main-title">GeoGuess <span className="hero-title-gradient">Globe 3D</span></h1>
+        <p className="hero-sub-text">
+          An interactive 3D geography game where players explore satellite photos, place a guess on the globe, and score by proximity.
+        </p>
       </div>
 
       <div className="team-cards-row">
@@ -116,6 +110,55 @@ export function SlidesContent() {
       </div>
     </section>
 
+
+    {/* ============================================================= */}
+    {/* SLIDE 3: Part 1 - Solo Game Logic (NEW) */}
+    {/* ============================================================= */}
+    <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: Game Logic">
+      <div className="slide-header">
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Solo Game Logic</span>
+        <h2 className="slide-title">How the Solo Game Works</h2>
+      </div>
+      <div className="slide-body">
+        <div className="layout-split">
+          <div className="card">
+            <span className="pill green">Core Loop</span>
+            <h3 style={{marginTop: '10px'}}>The player journey (single round)</h3>
+            <ul className="feature-list">
+              <li><span className="bullet-check">1</span> <strong>See a mystery photo:</strong> A real-world location image is shown with no country/city name.</li>
+              <li><span className="bullet-check">2</span> <strong>Investigate clues:</strong> Player looks for language, architecture, roads, landscape, climate, and landmarks.</li>
+              <li><span className="bullet-check">3</span> <strong>Place a pin on the 3D globe:</strong> Player rotates/zooms the globe and clicks the suspected location.</li>
+              <li><span className="bullet-check">4</span> <strong>Confirm guess:</strong> The guess is locked and the real answer is revealed.</li>
+              <li><span className="bullet-check">5</span> <strong>Get score:</strong> Distance between guess and answer is measured; closer guess = more points.</li>
+            </ul>
+          </div>
+          <div className="card">
+            <span className="pill">Game Rules</span>
+            <h3 style={{marginTop: '10px'}}>Scoring & progression</h3>
+            <ul className="feature-list">
+              <li><span className="bullet-check">?</span> <strong>5 rounds per game:</strong> Each round uses a different mystery location.</li>
+              <li><span className="bullet-check">?</span> <strong>5,000 points max / round:</strong> Total possible score is 25,000.</li>
+              <li><span className="bullet-check">?</span> <strong>Distance-based score:</strong> Haversine distance (km) determines how accurate the guess is.</li>
+              <li><span className="bullet-check">?</span> <strong>Immediate feedback:</strong> Player sees the real location, distance, and earned points after each round.</li>
+              <li><span className="bullet-check">?</span> <strong>Final summary:</strong> After round 5, the game shows total score and performance.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ============================================================= */}
+    {/* SLIDE 4: Part 1 - Solo Gameplay Demo (NEW) */}
+    {/* ============================================================= */}
+    <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: Gameplay Demo">
+      <div className="slide-header">
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Live Gameplay Demo</span>
+        <h2 className="slide-title">Solo Round Demo: Guess, Confirm, Reveal</h2>
+      </div>
+      <div className="slide-body">
+        <SoloDemo />
+      </div>
+    </section>
     {/* ============================================================= */}
     {/* SLIDE 3: Mallahi Mohammed - 5-Round Match Flow & Gameplay */}
     {/* ============================================================= */}
