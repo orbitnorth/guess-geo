@@ -127,7 +127,7 @@ export function PresentationDeck() {
       <header className="deck-header">
         <div className="deck-brand">
           <span className="brand-icon">🌍</span>
-          <span>GeoGuess Globe &bull; WebGL Project</span>
+          <span>GeoGuess Globe <span style={{color:"var(--muted)", fontWeight:600}}>?</span> WebGL Project</span>
         </div>
 
         <div id="speakerBadge" className="member-badge part-intro">
