@@ -6028,3 +6028,157 @@ kbd {
   background: #0f1a24;
   border-color: var(--line);
 }
+/* Extra dark-mode polish */
+[data-theme="dark"] .duel-hud-topbar {
+  background: rgba(14, 25, 36, 0.94);
+  border-bottom-color: var(--line);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .duel-round-pill,
+[data-theme="dark"] .btn-duel-quit,
+[data-theme="dark"] .duel-timer-badge {
+  background: #162636;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .duel-timer-badge.is-low-time {
+  background: #3a1a1a;
+  color: #ff8a8a;
+  border-color: #7a2e2e;
+}
+
+[data-theme="dark"] .duel-hp-track {
+  background: #0f1a24;
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.35);
+}
+
+[data-theme="dark"] .duel-result-panel,
+[data-theme="dark"] .duel-gameover-content,
+[data-theme="dark"] .duel-lobby-modal .duel-action-card,
+[data-theme="dark"] .duel-action-card,
+[data-theme="dark"] .duel-players-strip,
+[data-theme="dark"] .duel-player-chip,
+[data-theme="dark"] .lobby-card,
+[data-theme="dark"] .settings-section,
+[data-theme="dark"] .leaderboard-list,
+[data-theme="dark"] .profile-stats,
+[data-theme="dark"] .photo-frame,
+[data-theme="dark"] .photo-panel,
+[data-theme="dark"] .intro-card,
+[data-theme="dark"] .intro-hero {
+  background-color: #142230;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .duel-result-panel {
+  background: #142230;
+  border-color: var(--line);
+  box-shadow: 0 6px 0 #0d1720, 0 20px 48px rgba(0,0,0,0.45);
+}
+
+[data-theme="dark"] .duel-player-stat,
+[data-theme="dark"] .duel-comparison-divider,
+[data-theme="dark"] .summary-row,
+[data-theme="dark"] .final-screen-summary,
+[data-theme="dark"] .final-screen-content,
+[data-theme="dark"] .reaction-callout {
+  background: #162636;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .reaction-callout {
+  background: rgba(20, 34, 48, 0.96);
+}
+
+[data-theme="dark"] .duel-wait-pill {
+  background: rgba(20, 34, 48, 0.96);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .duel-next-sync {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+[data-theme="dark"] .duel-next-sync-label { color: var(--ink-soft); }
+[data-theme="dark"] .duel-next-sync-timer { color: #7dd3fc; }
+
+[data-theme="dark"] .intro-screen,
+[data-theme="dark"] .intro-overlay {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .intro-card,
+[data-theme="dark"] .hero-card,
+[data-theme="dark"] .how-card,
+[data-theme="dark"] .feature-card,
+[data-theme="dark"] .intro-feature,
+[data-theme="dark"] .intro-step {
+  background: #142230;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+[data-theme="dark"] .btn-ghost,
+[data-theme="dark"] .btn-white {
+  background: #162636;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .btn-ghost:hover,
+[data-theme="dark"] .btn-white:hover {
+  background: #1a2d3e;
+}
+
+[data-theme="dark"] .photo-meta,
+[data-theme="dark"] .photo-caption,
+[data-theme="dark"] .meta,
+[data-theme="dark"] .hint,
+[data-theme="dark"] .duel-hp-text,
+[data-theme="dark"] .stat-name,
+[data-theme="dark"] .banner-subtext {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .map-divider { background: var(--line); }
+
+[data-theme="dark"] .friend-code-input,
+[data-theme="dark"] .friend-share-input,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="email"] {
+  background: #0f1a24;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .duel-player-chip,
+[data-theme="dark"] .duel-players-strip {
+  background: #162636;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .score-block,
+[data-theme="dark"] .round-dot {
+  background: #162636;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .round-dot.is-current {
+  background: var(--blue-soft);
+  color: #7dd3fc;
+  border-color: #2a6ea0;
+}
+
+[data-theme="dark"] .round-dot.is-done {
+  background: #15381f;
+  color: #86efac;
+  border-color: #2f6a3a;
+}
