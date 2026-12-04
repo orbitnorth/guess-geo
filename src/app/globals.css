@@ -5113,6 +5113,31 @@ kbd {
   margin-top: 4px;
 }
 
+.duel-next-sync {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(28, 176, 246, 0.08);
+  border: 1px solid rgba(28, 176, 246, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.duel-next-sync-label {
+  color: var(--ink-soft);
+}
+
+.duel-next-sync-timer {
+  color: var(--blue-dark);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 /* Duel Game Over & Lobby Modals */
 .duel-gameover-content {
   display: flex;

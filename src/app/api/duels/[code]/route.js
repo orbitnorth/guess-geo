@@ -125,6 +125,30 @@ export async function GET(request, context) {
       return NextResponse.json({ room: null })
     }
 
+    // Auto-advance friend duel rounds when next-round deadline expires
+    const gameState = parseGameState(row)
+    if (
+      gameState &&
+      gameState.phase === 'revealing' &&
+      !gameState.matchOver &&
+      typeof gameState.nextDeadlineAt === 'number' &&
+      Date.now() >= gameState.nextDeadlineAt
+    ) {
+      gameState.round = Math.min(gameState.totalRounds, gameState.round + 1)
+      gameState.phase = 'guessing'
+      gameState.p1Guess = null
+      gameState.p2Guess = null
+      gameState.roundResult = null
+      gameState.p1NextReady = false
+      gameState.p2NextReady = false
+      gameState.nextDeadlineAt = null
+      sqlite
+        .prepare(`UPDATE duel_rooms SET game_state = ?, status = ?, updated_at = ? WHERE code = ?`)
+        .run(JSON.stringify(gameState), 'playing', new Date().toISOString(), cleanCode)
+      const updated = sqlite.prepare('SELECT * FROM duel_rooms WHERE code = ?').get(cleanCode)
+      return NextResponse.json({ room: serializeRoom(updated) })
+    }
+
     return NextResponse.json({ room: serializeRoom(row) })
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 })
@@ -243,17 +267,34 @@ export async function POST(request, context) {
           gameState.roundResult = result
           gameState.matchOver = result.matchOver
           gameState.winner = result.matchWinner
+          gameState.p1NextReady = false
+          gameState.p2NextReady = false
+          gameState.nextDeadlineAt = result.matchOver ? null : Date.now() + 5000
           status = result.matchOver ? 'match_over' : 'revealing'
         }
       }
-    } else if (action === 'next_round') {
+    } else if (action === 'next_round' || action === 'ready_next') {
       if (gameState && gameState.phase === 'revealing' && !gameState.matchOver) {
-        gameState.round = Math.min(gameState.totalRounds, gameState.round + 1)
-        gameState.phase = 'guessing'
-        gameState.p1Guess = null
-        gameState.p2Guess = null
-        gameState.roundResult = null
-        status = 'playing'
+        if (action === 'ready_next') {
+          if (role === 'host') gameState.p1NextReady = true
+          else gameState.p2NextReady = true
+        }
+
+        const bothReady = Boolean(gameState.p1NextReady && gameState.p2NextReady)
+        const deadlinePassed = typeof gameState.nextDeadlineAt === 'number' && Date.now() >= gameState.nextDeadlineAt
+        const forceNext = action === 'next_round'
+
+        if (bothReady || deadlinePassed || forceNext) {
+          gameState.round = Math.min(gameState.totalRounds, gameState.round + 1)
+          gameState.phase = 'guessing'
+          gameState.p1Guess = null
+          gameState.p2Guess = null
+          gameState.roundResult = null
+          gameState.p1NextReady = false
+          gameState.p2NextReady = false
+          gameState.nextDeadlineAt = null
+          status = 'playing'
+        }
       }
     } else if (action === 'reset_room') {
       hostReady = 0

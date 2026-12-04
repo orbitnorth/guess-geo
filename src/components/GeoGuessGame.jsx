@@ -79,6 +79,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const [initialDuelCode, setInitialDuelCode] = useState(() => initialDuelRoom || '')
   const [duelRoomCode, setDuelRoomCode] = useState('')
   const [duelIsHost, setDuelIsHost] = useState(true)
+  const [p1NextReady, setP1NextReady] = useState(false)
+  const [p2NextReady, setP2NextReady] = useState(false)
+  const [nextRoundCountdown, setNextRoundCountdown] = useState(null)
 
   const botGuessRef = useRef(null)
   const duelTimerRef = useRef(null)
@@ -321,6 +324,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setDuelRoundResult(null)
     setIsDuelMatchOver(false)
     setDuelWinner(null)
+    setP1NextReady(false)
+    setP2NextReady(false)
+    setNextRoundCountdown(null)
     setPhotoState('loading')
     setActiveModal(null)
     duelRevealHandledRef.current = false
@@ -459,14 +465,19 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     }
 
     if (duelRoomCode) {
+      if (p1NextReady) return
+      setP1NextReady(true)
       fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'next_round',
+          action: 'ready_next',
           role: duelIsHost ? 'host' : 'guest',
         }),
-      }).catch(() => {})
+      }).catch(() => {
+        setP1NextReady(false)
+      })
+      return
     }
 
     const nextRound = duelRound + 1
@@ -475,6 +486,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setGuess(null)
     setP1LockedIn(false)
     setP2LockedIn(false)
+    setP1NextReady(false)
+    setP2NextReady(false)
+    setNextRoundCountdown(null)
     setDuelRoundResult(null)
     setPhotoState('loading')
     duelRevealHandledRef.current = false
@@ -482,7 +496,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setPhase('duel_guessing')
     sound.roundStart?.()
     engineRef.current?.startRound()
-  }, [isDuelMatchOver, duelWinner, duelRound, deck.length, duelRoomCode, duelIsHost])
+  }, [isDuelMatchOver, duelWinner, duelRound, deck.length, duelRoomCode, duelIsHost, p1NextReady])
 
   const handleLeaveDuel = useCallback(() => {
     if (duelTimerRef.current) clearInterval(duelTimerRef.current)
@@ -498,6 +512,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setDuelRoundResult(null)
     setIsDuelMatchOver(false)
     setDuelWinner(null)
+    setP1NextReady(false)
+    setP2NextReady(false)
+    setNextRoundCountdown(null)
     setP1LockedIn(false)
     setP2LockedIn(false)
     setGuess(null)
@@ -666,6 +683,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         setGuess(null)
         setP1LockedIn(false)
         setP2LockedIn(false)
+        setP1NextReady(false)
+        setP2NextReady(false)
+        setNextRoundCountdown(null)
         setDuelRoundResult(null)
         setIsDuelMatchOver(false)
         setDuelWinner(null)
@@ -685,12 +705,29 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         setGuess(null)
         setP1LockedIn(false)
         setP2LockedIn(false)
+        setP1NextReady(false)
+        setP2NextReady(false)
+        setNextRoundCountdown(null)
         setDuelRoundResult(null)
         setPhotoState('loading')
         duelRevealHandledRef.current = false
         friendGuessSubmittedRef.current = false
         setPhase('duel_guessing')
         engineRef.current?.startRound()
+        return
+      }
+
+      if (phase === 'duel_result') {
+        const myNextReady = myRoleIsHost ? Boolean(gs.p1NextReady) : Boolean(gs.p2NextReady)
+        const oppNextReady = myRoleIsHost ? Boolean(gs.p2NextReady) : Boolean(gs.p1NextReady)
+        setP1NextReady(myNextReady)
+        setP2NextReady(oppNextReady)
+        if (typeof gs.nextDeadlineAt === 'number') {
+          const secs = Math.max(0, Math.ceil((gs.nextDeadlineAt - Date.now()) / 1000))
+          setNextRoundCountdown(secs)
+        } else {
+          setNextRoundCountdown(null)
+        }
       }
     }
 
@@ -1100,6 +1137,10 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
             }}
             isMatchOver={isDuelMatchOver}
             onNext={handleNextDuelRound}
+            isFriendDuel={Boolean(duelRoomCode)}
+            myNextReady={p1NextReady}
+            opponentNextReady={p2NextReady}
+            nextCountdown={nextRoundCountdown}
           />
         </>
       )}

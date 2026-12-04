@@ -9,6 +9,10 @@ export function DuelRoundResult({
   p2 = {},
   isMatchOver = false,
   onNext,
+  isFriendDuel = false,
+  myNextReady = false,
+  opponentNextReady = false,
+  nextCountdown = null,
 }) {
   if (!result) return null
 
@@ -72,13 +76,37 @@ export function DuelRoundResult({
       </div>
 
       {/* Advance Action */}
+      {isFriendDuel && !isMatchOver && (
+        <div className="duel-next-sync" aria-live="polite">
+          <span className="duel-next-sync-label">
+            {myNextReady && !opponentNextReady
+              ? 'You are ready. Waiting for opponent...'
+              : !myNextReady && opponentNextReady
+                ? 'Opponent is ready. Click Next!'
+                : 'Both players must click Next'}
+          </span>
+          {typeof nextCountdown === 'number' && (
+            <span className="duel-next-sync-timer">Auto next in {nextCountdown}s</span>
+          )}
+        </div>
+      )}
+
       <button
         type="button"
         className="btn btn-blue btn-full-action btn-duel-advance"
         onClick={onNext}
         autoFocus
+        disabled={isFriendDuel && !isMatchOver && myNextReady}
       >
-        <span>{isMatchOver ? 'See Match Outcome' : 'Next Duel Round'}</span>
+        <span>
+          {isMatchOver
+            ? 'See Match Outcome'
+            : isFriendDuel && myNextReady
+              ? 'Waiting for opponent...'
+              : isFriendDuel
+                ? `Next Duel Round${typeof nextCountdown === 'number' ? ` (${nextCountdown}s)` : ''}`
+                : 'Next Duel Round'}
+        </span>
         <Icon name="arrowRight" size={17} strokeWidth={2.5} />
       </button>
     </div>
