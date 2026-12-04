@@ -1,4 +1,5 @@
 import { SoloDemo } from './SoloDemo'
+import { TextureRevealDemo, LightingDemo } from './Part2Demos'
 
 export function SlidesContent() {
   return (
@@ -593,6 +594,28 @@ export function SlidesContent() {
               <text x="40" y="184" fontSize="10" fill="#567487">albedo (color) + normal (relief) + specular (reflection)</text>
             </svg>
             <p>Same sphere geometry, different texture inputs and material settings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ============================================================= */}
+    {/* SLIDE: Part 2 Three.js Live Demos */}
+    {/* ============================================================= */}
+    <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Live Demos">
+      <div className="slide-header">
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Live Three.js Demos</span>
+        <h2 className="slide-title">Texture & Lighting in Action</h2>
+      </div>
+      <div className="slide-body">
+        <div className="visual-grid-2">
+          <div className="visual-card">
+            <h3>Texture Mapping Animation</h3>
+            <TextureRevealDemo />
+          </div>
+          <div className="visual-card">
+            <h3>3D Lighting (Real Three.js)</h3>
+            <LightingDemo />
           </div>
         </div>
       </div>

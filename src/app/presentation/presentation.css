@@ -785,3 +785,13 @@
 .legend-row { display:flex; flex-wrap:wrap; gap:8px 12px; font-size:12px; color:var(--ink-soft); font-weight:700; }
 .legend-dot { width:10px; height:10px; border-radius:999px; display:inline-block; margin-right:6px; vertical-align:middle; }
 @media (max-width: 1100px){ .visual-grid-3,.visual-grid-2{ grid-template-columns:1fr; } }
+
+/* Part2 Three.js demos */
+.p2-demo { display:flex; flex-direction:column; gap:10px; min-height:0; }
+.p2-demo-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.p2-demo-mount { width:100%; height:min(34dvh, 320px); border-radius:16px; overflow:hidden; background: radial-gradient(circle at 40% 35%, #eefaff, #dceff8 60%, #d3e8f2 100%); border:1px solid rgba(24,56,74,0.08); }
+.p2-demo-mount canvas { display:block; width:100% !important; height:100% !important; }
+.p2-demo-caption { font-size:12px; color:var(--muted); font-weight:700; line-height:1.5; }
+.p2-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--ink-soft); font-weight:800; }
+.p2-legend span { display:inline-flex; align-items:center; gap:6px; }
+.p2-legend i { width:10px; height:10px; border-radius:999px; display:inline-block; }
