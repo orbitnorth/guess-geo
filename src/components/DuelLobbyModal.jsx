@@ -193,7 +193,6 @@ export function DuelLobbyModal({
           if (prev <= 1) {
             clearInterval(countdownTimerRef.current)
             countdownTimerRef.current = null
-            triggerMatchStart(roomStateRef.current)
             return 0
           }
           sound.countdownTick?.()
@@ -211,6 +210,13 @@ export function DuelLobbyModal({
       setCountdown(null)
     }
   }, [roomState, triggerMatchStart])
+
+  // Trigger match start when countdown finishes
+  useEffect(() => {
+    if (countdown === 0 && countdownStartedRef.current && !hasStartedRef.current) {
+      triggerMatchStart(roomStateRef.current)
+    }
+  }, [countdown, triggerMatchStart])
 
   // Toggle ready status
   const handleToggleReady = async () => {
