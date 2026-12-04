@@ -260,7 +260,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   // ------------------------------------------------------------------
   //  1V1 DUEL MECHANICS
   // ------------------------------------------------------------------
-  const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost }) => {
+  const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
     let chosenBot = bot || DUEL_BOTS[1]
     let freshDeck = buildDeck()
 
@@ -270,8 +270,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       const shortCode = cleanCode.length > 8 ? cleanCode.slice(0, 8) : cleanCode
       chosenBot = {
         id: `friend_${cleanCode}`,
-        name: isHost ? `Friend (${shortCode})` : `Host (${shortCode})`,
-        avatar: 'wanderer',
+        name: opponentName || (isHost ? `Friend (${shortCode})` : `Host (${shortCode})`),
+        avatar: opponentAvatar || 'aneka',
         tagline: `1v1 Room ${shortCode}`,
         difficulty: 'Medium',
         badgeVariant: 'yellow',

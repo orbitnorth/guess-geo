@@ -29,14 +29,15 @@ export function DuelLobbyModal({
   const [inputCode, setInputCode] = useState(initialRoomCode)
   const [inputError, setInputError] = useState('')
   const [hostRoomCode] = useState(() => generateRoomUuid())
-  
+
   // Room synchronization state
   const [roomState, setRoomState] = useState(null)
   const [isReady, setIsReady] = useState(false)
   const [countdown, setCountdown] = useState(null)
   const [hasConnectedRoom, setHasConnectedRoom] = useState(false)
+  const [joinedCode, setJoinedCode] = useState(() => (initialRoomCode || '').trim())
 
-  const activeCode = activeTab === 'host' ? hostRoomCode : inputCode.trim()
+  const activeCode = activeTab === 'host' ? hostRoomCode : joinedCode
   const currentRole = activeTab === 'host' ? 'host' : 'guest'
   const currentName = user?.name || (activeTab === 'host' ? 'King Explorer' : 'System Admin')
   const currentAvatar = user?.avatar || (activeTab === 'host' ? 'felix' : 'aneka')
@@ -44,7 +45,9 @@ export function DuelLobbyModal({
   const channelRef = useRef(null)
   const pollTimerRef = useRef(null)
   const countdownTimerRef = useRef(null)
+  const countdownStartedRef = useRef(false)
   const hasStartedRef = useRef(false)
+  const roomStateRef = useRef(null)
 
   // Initialize or fetch room state from API
   const syncRoom = useCallback(async (codeToSync) => {
@@ -156,6 +159,18 @@ export function DuelLobbyModal({
     onStartDuel(duelParams)
   }, [currentRole, activeCode, onStartDuel])
 
+  // Keep latest room state for async countdown callbacks
+  useEffect(() => {
+    roomStateRef.current = roomState
+  }, [roomState])
+
+  // Clear countdown timer on unmount
+  useEffect(() => {
+    return () => {
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
+    }
+  }, [])
+
   // Watch for both players becoming ready
   useEffect(() => {
     if (!roomState) return
@@ -167,15 +182,18 @@ export function DuelLobbyModal({
       roomState.guestReady
     )
 
-    if (bothReady && countdown === null && !hasStartedRef.current) {
+    if (bothReady && !countdownStartedRef.current && !hasStartedRef.current) {
+      countdownStartedRef.current = true
       setCountdown(3)
       sound.countdownTick?.()
 
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
       countdownTimerRef.current = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(countdownTimerRef.current)
-            triggerMatchStart(roomState)
+            countdownTimerRef.current = null
+            triggerMatchStart(roomStateRef.current)
             return 0
           }
           sound.countdownTick?.()
@@ -184,10 +202,15 @@ export function DuelLobbyModal({
       }, 1000)
     }
 
-    return () => {
-      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
+    if (!bothReady && countdownStartedRef.current && !hasStartedRef.current) {
+      countdownStartedRef.current = false
+      if (countdownTimerRef.current) {
+        clearInterval(countdownTimerRef.current)
+        countdownTimerRef.current = null
+      }
+      setCountdown(null)
     }
-  }, [roomState, countdown, triggerMatchStart])
+  }, [roomState, triggerMatchStart])
 
   // Toggle ready status
   const handleToggleReady = async () => {
@@ -241,7 +264,11 @@ export function DuelLobbyModal({
     }
 
     setInputCode(code)
+    setJoinedCode(code)
     setHasConnectedRoom(true)
+    setIsReady(false)
+    setCountdown(null)
+    countdownStartedRef.current = false
     await sendRoomAction('join', code)
     sound.click?.()
   }
@@ -267,6 +294,7 @@ export function DuelLobbyModal({
     if (initialRoomCode) {
       const cleaned = initialRoomCode.trim()
       setInputCode(cleaned)
+      setJoinedCode(cleaned)
       setActiveTab('join')
       setHasConnectedRoom(true)
     }
