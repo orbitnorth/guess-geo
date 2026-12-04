@@ -362,21 +362,19 @@ export function SlidesContent() {
           </div>
 
           <div className="code-box">
-            <span className="com">// Three.js WebGLRenderer Setup</span>
-            <span className="kw">this</span>.renderer = <span className="kw">new</span> THREE.<span
-              className="fn">WebGLRenderer</span>(&#123;
-            antialias: <span className="kw">true</span>,
-            alpha: <span className="kw">true</span>,
-            powerPreference: <span className="str">'high-performance'</span>,
-            &#125;)
-            <span className="kw">this</span>.renderer.<span className="fn">setPixelRatio</span>(
-            Math.<span className="fn">min</span>(window.devicePixelRatio || <span className="num">1</span>, <span
-              className="num">2</span>)
-            )
-            <span className="kw">this</span>.renderer.outputColorSpace = THREE.SRGBColorSpace
-            <span className="kw">this</span>.renderer.toneMapping = THREE.ACESFilmicToneMapping
-            <span className="kw">this</span>.renderer.toneMappingExposure = <span className="num">1.18</span>
-          </div>
+<span className="com">// Three.js WebGLRenderer Setup</span>
+<span className="kw">this</span>.renderer = <span className="kw">new</span> THREE.<span className="fn">WebGLRenderer</span>(&#123;
+  antialias: <span className="kw">true</span>,
+  alpha: <span className="kw">true</span>,
+  powerPreference: <span className="str">'high-performance'</span>,
+&#125;)
+<span className="kw">this</span>.renderer.<span className="fn">setPixelRatio</span>(
+  Math.<span className="fn">min</span>(window.devicePixelRatio || <span className="num">1</span>, <span className="num">2</span>)
+)
+<span className="kw">this</span>.renderer.outputColorSpace = THREE.SRGBColorSpace
+<span className="kw">this</span>.renderer.toneMapping = THREE.ACESFilmicToneMapping
+<span className="kw">this</span>.renderer.toneMappingExposure = <span className="num">1.18</span>
+</div>
         </div>
       </div>
     </section>
@@ -464,22 +462,21 @@ export function SlidesContent() {
           </div>
 
           <div className="code-box">
-            <span className="com">// GLSL Fragment Shader</span>
-            <span className="kw">uniform</span> vec3 glowColor;
-            <span className="kw">uniform</span> <span className="kw">float</span> intensity;
-            <span className="kw">varying</span> vec3 vNormal;
+<span className="com">// GLSL Fragment Shader</span>
+<span className="kw">uniform</span> vec3 glowColor;
+<span className="kw">uniform</span> <span className="kw">float</span> intensity;
+<span className="kw">varying</span> vec3 vNormal;
 
-            <span className="kw">void</span> <span className="fn">main</span>() &#123;
-            <span className="com">// Dot product between normal and camera gaze</span>
-            <span className="kw">float</span> rim = <span className="fn">pow</span>(
-            <span className="num">0.62</span> - <span className="fn">dot</span>(vNormal, <span className="fn">vec3</span>(<span
-              className="num">0.0</span>, <span className="num">0.0</span>, <span className="num">1.0</span>)),
-            <span className="num">3.2</span>
-            );
-            gl_FragColor = <span className="fn">vec4</span>(glowColor, <span className="num">1.0</span>) *
-            <span className="fn">clamp</span>(rim * intensity, <span className="num">0.0</span>, <span className="num">1.0</span>);
-            &#125;
-          </div>
+<span className="kw">void</span> <span className="fn">main</span>() &#123;
+  <span className="com">// Dot product between normal and camera gaze</span>
+  <span className="kw">float</span> rim = <span className="fn">pow</span>(
+    <span className="num">0.62</span> - <span className="fn">dot</span>(vNormal, <span className="fn">vec3</span>(<span className="num">0.0</span>, <span className="num">0.0</span>, <span className="num">1.0</span>)),
+    <span className="num">3.2</span>
+  );
+  gl_FragColor = <span className="fn">vec4</span>(glowColor, <span className="num">1.0</span>)
+    * <span className="fn">clamp</span>(rim * intensity, <span className="num">0.0</span>, <span className="num">1.0</span>);
+&#125;
+</div>
         </div>
       </div>
     </section>
@@ -557,32 +554,28 @@ export function SlidesContent() {
               Spherical trigonometry translates polar angle $\phi$ (latitude) and azimuthal angle $\theta$ (longitude)
               to 3D $(x, y, z)$ on the globe:
             </p>
-            <div className="code-box" style={{marginTop: '12px', height: '260px'}}>
-              <span className="kw">export function</span> <span className="fn">latLonToVector3</span>(lat, lon, radius) &#123;
-              <span className="kw">const</span> phi = THREE.MathUtils.<span className="fn">degToRad</span>(<span
-                className="num">90</span> - lat)
-              <span className="kw">const</span> theta = THREE.MathUtils.<span className="fn">degToRad</span>(lon + <span
-                className="num">180</span>)
+            <div className="code-box">
+<span className="kw">export function</span> <span className="fn">latLonToVector3</span>(lat, lon, radius) &#123;
+  <span className="kw">const</span> phi = THREE.MathUtils.<span className="fn">degToRad</span>(<span className="num">90</span> - lat)
+  <span className="kw">const</span> theta = THREE.MathUtils.<span className="fn">degToRad</span>(lon + <span className="num">180</span>)
 
-              <span className="kw">return new</span> THREE.<span className="fn">Vector3</span>(
-              -radius * Math.<span className="fn">sin</span>(phi) * Math.<span className="fn">cos</span>(theta),
-              radius * Math.<span className="fn">cos</span>(phi),
-              radius * Math.<span className="fn">sin</span>(phi) * Math.<span className="fn">sin</span>(theta)
-              )
-              &#125;
-            </div>
+  <span className="kw">return new</span> THREE.<span className="fn">Vector3</span>(
+    -radius * Math.<span className="fn">sin</span>(phi) * Math.<span className="fn">cos</span>(theta),
+    radius * Math.<span className="fn">cos</span>(phi),
+    radius * Math.<span className="fn">sin</span>(phi) * Math.<span className="fn">sin</span>(theta)
+  )
+&#125;
+</div>
           </div>
 
           <div className="card" style={{background: '#fafcfe'}}>
             <h3>🧭 Inverse Vector3 to Lat/Lon</h3>
             <p>When the user clicks the 3D globe, the inverse function extracts real-world geographical coordinates:</p>
-            <div className="code-box" style={{marginTop: '10px', height: '160px'}}>
-              <span className="kw">const</span> lat = <span className="num">90</span> - radToDeg(Math.<span
-                className="fn">acos</span>(p.y))
-              <span className="kw">let</span> lon = radToDeg(Math.<span className="fn">atan2</span>(p.z, -p.x)) - <span
-                className="num">180</span>
-              <span className="kw">if</span> (lon &lt; -<span className="num">180</span>) lon += <span className="num">360</span>
-            </div>
+            <div className="code-box">
+<span className="kw">const</span> lat = <span className="num">90</span> - <span className="fn">radToDeg</span>(Math.<span className="fn">acos</span>(p.y))
+<span className="kw">let</span> lon = <span className="fn">radToDeg</span>(Math.<span className="fn">atan2</span>(p.z, -p.x)) - <span className="num">180</span>
+<span className="kw">if</span> (lon &lt; -<span className="num">180</span>) lon += <span className="num">360</span>
+</div>
             <ul className="feature-list" style={{marginTop: '12px'}}>
               <li><span className="bullet-check">✔</span> Continuous wrap-around handling at meridian boundaries.</li>
               <li><span className="bullet-check">✔</span> Precision within 0.001 degrees of true geographic position.</li>
@@ -607,9 +600,13 @@ export function SlidesContent() {
           <div className="card">
             <h3>📏 Great-Circle Haversine Equation</h3>
             <p>Computes shortest surface distance over the Earth ($R = 6,371\text&#123; km&#125;$):</p>
-            <div className="code-box" style={{marginTop: '12px', height: '150px'}}>
-              a = sin²(Δlat/2) + cos(lat₁) ? cos(lat₂) ? sin²(Δlon/2)
-              distance = 2 ? R ? arcsin(√a)</div>
+            <div className="code-box">
+a = sin?(?lat/2) + cos(lat?) ? cos(lat?) ? sin?(?lon/2)
+
+distance = 2 ? R ? arcsin(?a)
+
+<span className="com">// R = 6371 km (Earth radius)</span>
+</div>
             <p style={{marginTop: '14px', fontSize: '13.5px', color: 'var(--ink-soft)'}}>
               Accurate across the International Date Line and Polar regions, avoiding Mercator projection distortions.
             </p>
@@ -649,21 +646,21 @@ export function SlidesContent() {
             <p>
               Transforms pointer coordinates into a 3D ray through the perspective frustum:
             </p>
-            <div className="code-box" style={{marginTop: '10px', height: '280px'}}>
-              <span className="kw">this</span>.raycaster.<span className="fn">setFromCamera</span>(<span
-                className="kw">this</span>.pointer, <span className="kw">this</span>.camera)
-              <span className="kw">const</span> hits = <span className="kw">this</span>.raycaster.<span
-                className="fn">intersectObject</span>(<span className="kw">this</span>.globe)
+            <div className="code-box">
+<span className="kw">this</span>.raycaster.<span className="fn">setFromCamera</span>(<span className="kw">this</span>.pointer, <span className="kw">this</span>.camera)
+<span className="kw">const</span> hits = <span className="kw">this</span>.raycaster.<span className="fn">intersectObject</span>(<span className="kw">this</span>.globe)
 
-              <span className="kw">if</span> (hits.length &gt; <span className="num">0</span>) &#123;
-              <span className="kw">const</span> point = hits[<span className="num">0</span>].point
-              flag.position.<span className="fn">copy</span>(point)
-              <span className="com">// Align flag pole to sphere surface normal</span>
-              flag.quaternion.<span className="fn">setFromUnitVectors</span>(
-              Y_AXIS, point.<span className="fn">clone</span>().<span className="fn">normalize</span>()
-              )
-              &#125;
-            </div>
+<span className="kw">if</span> (hits.length &gt; <span className="num">0</span>) &#123;
+  <span className="kw">const</span> point = hits[<span className="num">0</span>].point
+  flag.position.<span className="fn">copy</span>(point)
+
+  <span className="com">// Align flag pole to sphere surface normal</span>
+  flag.quaternion.<span className="fn">setFromUnitVectors</span>(
+    Y_AXIS,
+    point.<span className="fn">clone</span>().<span className="fn">normalize</span>()
+  )
+&#125;
+</div>
           </div>
 
           <div className="card">
@@ -703,21 +700,21 @@ export function SlidesContent() {
 
         <div className="card">
           <div className="code-box">
-            <span className="kw">function</span> <span className="fn">waveFlag</span>(flag, time) &#123;
-            <span className="kw">const</span> pos = flag.userData.cloth.geometry.attributes.position
+<span className="kw">function</span> <span className="fn">waveFlag</span>(flag, time) &#123;
+  <span className="kw">const</span> pos = flag.userData.cloth.geometry.attributes.position
 
-            <span className="kw">for</span> (<span className="kw">let</span> i = <span className="num">0</span>; i &lt; pos.count; i++)
-              &#123; <span className="kw">const</span> x = pos.<span className="fn">getX</span>(i)
-              <span className="com">// Propagating wave: amplitude scales with distance from pole (x / FLAG_W)</span>
-              <span className="kw">const</span> z = Math.<span className="fn">sin</span>(x * <span className="num">11</span> - time
-              * <span className="num">5.5</span>) * <span className="num">0.05</span> * (x / FLAG_W)
-              pos.<span className="fn">setZ</span>(i, z)
-              &#125;
+  <span className="kw">for</span> (<span className="kw">let</span> i = <span className="num">0</span>; i &lt; pos.count; i++) &#123;
+    <span className="kw">const</span> x = pos.<span className="fn">getX</span>(i)
 
-              pos.needsUpdate = <span className="kw">true</span>
-              geometry.<span className="fn">computeVertexNormals</span>()
-              &#125;
-          </div>
+    <span className="com">// Propagating wave: amplitude scales with distance from pole</span>
+    <span className="kw">const</span> z = Math.<span className="fn">sin</span>(x * <span className="num">11</span> - time * <span className="num">5.5</span>) * <span className="num">0.05</span> * (x / FLAG_W)
+    pos.<span className="fn">setZ</span>(i, z)
+  &#125;
+
+  pos.needsUpdate = <span className="kw">true</span>
+  geometry.<span className="fn">computeVertexNormals</span>()
+&#125;
+</div>
         </div>
       </div>
     </section>
@@ -737,23 +734,19 @@ export function SlidesContent() {
           <div className="card">
             <h3>🌈 Elevated Catmull-Rom Arcs</h3>
             <p>Interpolates points along the sphere surface and elevates them into a vaulting 3D tube:</p>
-            <div className="code-box" style={{marginTop: '10px', height: '260px'}}>
-              <span className="kw">const</span> points = []
-              <span className="kw">for</span> (<span className="kw">let</span> i = <span className="num">0</span>; i &lt;= <span
-                className="num">64</span>; i++) &#123;
-                <span className="kw">const</span> t = i / <span className="num">64</span>
-                <span className="kw">const</span> p = start.<span className="fn">clone</span>().<span
-                  className="fn">lerp</span>(end, t).<span className="fn">normalize</span>()
-                .<span className="fn">multiplyScalar</span>(GLOBE_RADIUS + Math.<span className="fn">sin</span>(Math.PI * t) *
-                height)
-                points.<span className="fn">push</span>(p)
-                &#125;
-                <span className="kw">const</span> curve = <span className="kw">new</span> THREE.<span
-                  className="fn">CatmullRomCurve3</span>(points)
-                <span className="kw">const</span> tube = <span className="kw">new</span> THREE.<span
-                  className="fn">TubeGeometry</span>(curve, <span className="num">90</span>, <span className="num">0.038</span>,
-                <span className="num">8</span>)
-            </div>
+            <div className="code-box">
+<span className="kw">const</span> points = []
+<span className="kw">for</span> (<span className="kw">let</span> i = <span className="num">0</span>; i &lt;= <span className="num">64</span>; i++) &#123;
+  <span className="kw">const</span> t = i / <span className="num">64</span>
+  <span className="kw">const</span> p = start.<span className="fn">clone</span>().<span className="fn">lerp</span>(end, t)
+    .<span className="fn">normalize</span>()
+    .<span className="fn">multiplyScalar</span>(GLOBE_RADIUS + Math.<span className="fn">sin</span>(Math.PI * t) * height)
+  points.<span className="fn">push</span>(p)
+&#125;
+
+<span className="kw">const</span> curve = <span className="kw">new</span> THREE.<span className="fn">CatmullRomCurve3</span>(points)
+<span className="kw">const</span> tube = <span className="kw">new</span> THREE.<span className="fn">TubeGeometry</span>(curve, <span className="num">90</span>, <span className="num">0.038</span>, <span className="num">8</span>)
+</div>
           </div>
 
           <div className="card">
