@@ -36,7 +36,7 @@ export function TextureRevealDemo() {
       uMap: { value: null },
       uHasMap: { value: 0 },
       uProgress: { value: 0 },
-      uBase: { value: new THREE.Color('#86cfee') },
+      uBase: { value: new THREE.Color('#8a9aa6') },
     }
     material = new THREE.ShaderMaterial({
       uniforms,
@@ -69,13 +69,14 @@ export function TextureRevealDemo() {
           solidCol += vec3(0.55,0.85,1.0) * fres * 0.25;
           vec4 tex = texture2D(uMap, vUv);
           vec3 texCol = tex.rgb * (0.85 + 0.2 * max(dot(N, lightDir),0.0));
-          float edge = 0.035;
+          float edge = 0.04;
           float p = clamp(uProgress, 0.0, 1.0);
-          float mask = smoothstep(p + edge, p - edge, vUv.x);
+          float sweep = smoothstep(p + edge, p - edge, vUv.x);
+          float mask = p >= 0.995 ? 1.0 : sweep;
           float useTex = mask * uHasMap;
           vec3 col = mix(solidCol, texCol, useTex);
-          float scan = smoothstep(edge*2.0, 0.0, abs(vUv.x - p)) * uHasMap * step(0.001,p) * step(p,0.999);
-          col += vec3(0.7,0.95,1.0) * scan * 0.35;
+          float scan = smoothstep(edge*2.0, 0.0, abs(vUv.x - p)) * uHasMap * step(0.001,p) * step(p,0.995);
+          col += vec3(0.8,0.96,1.0) * scan * 0.25;
           gl_FragColor = vec4(col, 1.0);
         }
       `,
@@ -85,7 +86,7 @@ export function TextureRevealDemo() {
     scene.add(mesh)
 
     const loader = new THREE.TextureLoader()
-    loader.load('/globe-textures/earth-day.jpg', (tex) => {
+    loader.load('/textures/earth-day.jpg', (tex) => {
       if (dead) return
       tex.colorSpace = THREE.SRGBColorSpace
       uniforms.uMap.value = tex
@@ -187,8 +188,8 @@ export function LightingDemo() {
     const mat = new THREE.MeshStandardMaterial({ color: '#d8eef8', roughness: 0.75, metalness: 0.05 })
     const globe = new THREE.Mesh(new THREE.SphereGeometry(1.2, 64, 64), mat)
     scene.add(globe)
-    loader.load('/globe-textures/earth-day.jpg', (tex) => { if (dead) return; tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex; mat.color.set('#ffffff'); mat.needsUpdate = true })
-    loader.load('/globe-textures/earth-normal.jpg', (tex) => { if (dead) return; mat.normalMap = tex; mat.normalScale = new THREE.Vector2(0.8, 0.8); mat.needsUpdate = true })
+    loader.load('/textures/earth-day.jpg', (tex) => { if (dead) return; tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex; mat.color.set('#ffffff'); mat.needsUpdate = true })
+    // no normal map file in public/textures; keep default shading
 
     const start = performance.now()
     const cycle = 6400
