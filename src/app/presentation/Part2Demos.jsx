@@ -9,14 +9,13 @@ export function TextureRevealDemo() {
   useEffect(() => {
     let dead = false
     let frameId = 0
-    let renderer, geometry, material
     const mount = mountRef.current
     if (!mount) return
 
     const w = () => mount.clientWidth || 320
     const h = () => mount.clientHeight || 240
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(w(), h(), false)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -26,71 +25,28 @@ export function TextureRevealDemo() {
     const camera = new THREE.PerspectiveCamera(35, w() / h(), 0.1, 100)
     camera.position.set(0, 0, 4.2)
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1))
-    const dir = new THREE.DirectionalLight(0xffffff, 1.2)
+    scene.add(new THREE.AmbientLight(0xffffff, 1.15))
+    const dir = new THREE.DirectionalLight(0xffffff, 1.25)
     dir.position.set(3, 2, 4)
     scene.add(dir)
 
-    geometry = new THREE.SphereGeometry(1.25, 64, 64)
-    const uniforms = {
-      uMap: { value: null },
-      uHasMap: { value: 0 },
-      uProgress: { value: 0 },
-      uBase: { value: new THREE.Color('#8a9aa6') },
-    }
-    material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader: `
-        varying vec2 vUv;
-        varying vec3 vN;
-        varying vec3 vV;
-        void main(){
-          vUv = uv;
-          vec4 wp = modelMatrix * vec4(position,1.0);
-          vN = normalize(normalMatrix * normal);
-          vV = normalize(cameraPosition - wp.xyz);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform sampler2D uMap;
-        uniform float uHasMap;
-        uniform float uProgress;
-        uniform vec3 uBase;
-        varying vec2 vUv;
-        varying vec3 vN;
-        varying vec3 vV;
-        void main(){
-          vec3 N = normalize(vN);
-          vec3 V = normalize(vV);
-          float fres = pow(1.0 - max(dot(N,V),0.0), 3.0);
-          vec3 lightDir = normalize(vec3(0.6,0.7,0.8));
-          vec3 solidCol = uBase * (0.72 + 0.28 * max(dot(N, lightDir), 0.0));
-          solidCol += vec3(0.55,0.85,1.0) * fres * 0.25;
-          vec4 tex = texture2D(uMap, vUv);
-          vec3 texCol = tex.rgb * (0.85 + 0.2 * max(dot(N, lightDir),0.0));
-          float edge = 0.04;
-          float p = clamp(uProgress, 0.0, 1.0);
-          float sweep = smoothstep(p + edge, p - edge, vUv.x);
-          float mask = p >= 0.995 ? 1.0 : sweep;
-          float useTex = mask * uHasMap;
-          vec3 col = mix(solidCol, texCol, useTex);
-          float scan = smoothstep(edge*2.0, 0.0, abs(vUv.x - p)) * uHasMap * step(0.001,p) * step(p,0.995);
-          col += vec3(0.8,0.96,1.0) * scan * 0.25;
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    })
+    const geometry = new THREE.SphereGeometry(1.25, 64, 64)
+    const solidMat = new THREE.MeshStandardMaterial({ color: '#8a9aa6', roughness: 0.95, metalness: 0.03 })
+    const solid = new THREE.Mesh(geometry, solidMat)
+    scene.add(solid)
 
-    const mesh = new THREE.Mesh(geometry, material)
-    scene.add(mesh)
+    const texMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, metalness: 0.05, transparent: true, opacity: 0 })
+    const textured = new THREE.Mesh(geometry, texMat)
+    textured.scale.setScalar(1.001)
+    scene.add(textured)
 
     const loader = new THREE.TextureLoader()
     loader.load('/textures/earth-day.jpg', (tex) => {
       if (dead) return
       tex.colorSpace = THREE.SRGBColorSpace
-      uniforms.uMap.value = tex
-      uniforms.uHasMap.value = 1
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy?.() || 1
+      texMat.map = tex
+      texMat.needsUpdate = true
     })
 
     const start = performance.now()
@@ -103,10 +59,12 @@ export function TextureRevealDemo() {
       if (t < 0.18) { prog = 0; label = 'Solid color' }
       else if (t < 0.68) { prog = (t - 0.18) / 0.5; label = 'Texture reveal' }
       else { prog = 1; label = 'Textured globe' }
+      texMat.opacity = prog
       setPhase((prev) => (prev === label ? prev : label))
-      uniforms.uProgress.value = prog
-      mesh.rotation.y += 0.005
-      mesh.rotation.x = 0.18
+      solid.rotation.y += 0.005
+      textured.rotation.y += 0.005
+      solid.rotation.x = 0.18
+      textured.rotation.x = 0.18
       renderer.setSize(w(), h(), false)
       camera.aspect = w() / h()
       camera.updateProjectionMatrix()
@@ -124,8 +82,9 @@ export function TextureRevealDemo() {
       window.removeEventListener('resize', onResize)
       try { mount.removeChild(renderer.domElement) } catch {}
       geometry.dispose()
-      material.dispose()
-      if (uniforms.uMap.value) uniforms.uMap.value.dispose()
+      solidMat.dispose()
+      texMat.dispose()
+      if (texMat.map) texMat.map.dispose()
       renderer.dispose()
     }
   }, [])
@@ -137,7 +96,7 @@ export function TextureRevealDemo() {
         <span className="demo-pill muted">{phase}</span>
       </div>
       <div ref={mountRef} className="p2-demo-mount" />
-      <p className="p2-demo-caption">Solid base material &rarr; texture map reveal (albedo/day texture).</p>
+      <p className="p2-demo-caption">Solid base material &rarr; Earth texture applied progressively.</p>
     </div>
   )
 }
