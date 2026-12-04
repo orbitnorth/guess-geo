@@ -200,7 +200,7 @@ export async function POST(request, context) {
       else guestReady = 0
       if (status === 'both_ready') status = 'waiting'
     } else if (action === 'init_game') {
-      if (!gameState) {
+      if (!gameState || gameState.matchOver) {
         gameState = defaultGameState(cleanCode)
       }
       status = 'playing'

@@ -571,7 +571,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   // Poll friend duel room for live multiplayer state
   useEffect(() => {
     if (gameMode !== 'duel' || !duelRoomCode) return
-    if (!['duel_guessing', 'duel_revealing', 'duel_result'].includes(phase)) return
+    if (!['duel_guessing', 'duel_revealing', 'duel_result', 'duel_match_over'].includes(phase)) return
 
     let cancelled = false
 
@@ -642,6 +642,27 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           sound.pop(0.5)
           sound.arc(0.55, 1.5)
         }
+      }
+
+      if ((phase === 'duel_result' || phase === 'duel_match_over') && gs.phase === 'guessing' && !gs.matchOver && gs.round === 1) {
+        // Rematch started by either player
+        setDuelRound(1)
+        setRoundIndex(0)
+        setP1Hp(myHp)
+        setP2Hp(oppHp)
+        setGuess(null)
+        setP1LockedIn(false)
+        setP2LockedIn(false)
+        setDuelRoundResult(null)
+        setIsDuelMatchOver(false)
+        setDuelWinner(null)
+        setPhotoState('loading')
+        duelRevealHandledRef.current = false
+        friendGuessSubmittedRef.current = false
+        duelOutcomeRef.current = null
+        setPhase('duel_guessing')
+        engineRef.current?.startRound()
+        return
       }
 
       if (phase === 'duel_result' && gs.phase === 'guessing' && gs.round > duelRound) {
@@ -1086,7 +1107,17 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
             hp: p2Hp,
           }}
           roundsPlayed={duelRound}
-          onRematch={() => handleStartDuel({ bot: duelBot })}
+          onRematch={() =>
+            duelRoomCode
+              ? handleStartDuel({
+                  opponentType: 'friend',
+                  roomCode: duelRoomCode,
+                  isHost: duelIsHost,
+                  opponentName: duelBot?.name,
+                  opponentAvatar: duelBot?.avatar,
+                })
+              : handleStartDuel({ bot: duelBot })
+          }
           onExit={handleLeaveDuel}
         />
       )}
