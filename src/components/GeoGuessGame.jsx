@@ -230,7 +230,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         sound.result?.('okay')
       }
 
-      const matchOver = nextP1Hp <= 0 || nextP2Hp <= 0 || duelRound >= 7
+      const matchOver = nextP1Hp <= 0 || nextP2Hp <= 0 || duelRound >= 5
       setIsDuelMatchOver(matchOver)
       if (matchOver) {
         setDuelWinner(nextP1Hp > nextP2Hp ? 'p1' : 'p2')
@@ -280,7 +280,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   // ------------------------------------------------------------------
   const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
     let chosenBot = bot || DUEL_BOTS[1]
-    let freshDeck = buildDeckFromSeed(String(Date.now() + Math.random()), 7)
+    let freshDeck = buildDeckFromSeed(String(Date.now() + Math.random()), 5)
     let nextRoomCode = ''
     let nextIsHost = true
 
@@ -288,7 +288,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       const cleanCode = String(roomCode).trim()
       nextRoomCode = cleanCode
       nextIsHost = Boolean(isHost)
-      freshDeck = buildDeckFromSeed(cleanCode, 7)
+      freshDeck = buildDeckFromSeed(cleanCode, 5)
       const shortCode = cleanCode.length > 8 ? cleanCode.slice(0, 8) : cleanCode
       chosenBot = {
         id: `friend_${cleanCode}`,
@@ -1008,7 +1008,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           photoState={photoState}
           hint={hint}
           roundNumber={gameMode === 'duel' ? duelRound : roundIndex + 1}
-          totalRounds={gameMode === 'duel' ? 7 : deck.length}
+          totalRounds={gameMode === 'duel' ? 5 : deck.length}
           collapsed={photoCollapsed}
           onToggleCollapse={setPhotoCollapsed}
           onLoad={() => setPhotoState('ready')}

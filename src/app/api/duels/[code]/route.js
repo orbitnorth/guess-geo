@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { sqlite, initDb } from '@/lib/db'
 
 const INITIAL_HP = 5000
-const TOTAL_DUEL_ROUNDS = 7
+const TOTAL_DUEL_ROUNDS = 5
 
 function toRad(deg) {
   return (deg * Math.PI) / 180
