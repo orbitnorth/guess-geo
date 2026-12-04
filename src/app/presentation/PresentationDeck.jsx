@@ -47,22 +47,33 @@ export function PresentationDeck() {
   useEffect(() => {
     let globe = null
     let cancelled = false
-    const mount = viewportRef.current?.querySelector('[data-globe-mount="true"]')
-    if (mount) {
+    let timer = 0
+    const init = () => {
+      const mount = viewportRef.current?.querySelector('[data-globe-mount="true"]')
+      if (!mount) return false
+      const w = mount.clientWidth
+      const h = mount.clientHeight
+      if (w < 50 || h < 50) return false
       import('@/game/GlobeEngine').then(({ GlobeEngine }) => {
-        if (cancelled || !mount.isConnected) return
+        if (cancelled || !mount.isConnected || globe) return
         globe = new GlobeEngine(mount, { initialTexture: 'day' })
-        globe.setInteractive?.(false)
         globe.startRound?.()
         if (globe.controls) {
           globe.controls.autoRotate = true
-          globe.controls.autoRotateSpeed = 0.8
+          globe.controls.autoRotateSpeed = 0.7
           globe.controls.enableZoom = false
           globe.controls.enablePan = false
         }
       }).catch(() => {})
+      return true
     }
-    return () => { cancelled = true; try { globe?.dispose?.() } catch {} }
+    const tick = () => {
+      if (cancelled || globe) return
+      if (!init()) timer = window.setTimeout(tick, 120)
+    }
+    tick()
+    window.addEventListener('resize', init)
+    return () => { cancelled = true; window.clearTimeout(timer); window.removeEventListener('resize', init); try { globe?.dispose?.() } catch {} }
   }, [])
 
   useEffect(() => {
