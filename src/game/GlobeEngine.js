@@ -32,7 +32,8 @@ const COLORS = {
   answer: 0x58cc02,
   arc: 0xffc800,
   hover: 0xffffff,
-  atmosphere: 0x8fd9ff,
+  atmosphere: 0x7fd8ff,
+  atmosphereOuter: 0xc9f1ff,
   p1: 0x1cb0f6,
   p2: 0xff4b4b,
 }
@@ -43,24 +44,30 @@ export const GLOBE_TEXTURES = {
     name: 'Day Satellite',
     description: 'Natural daylight satellite photography',
     url: '/textures/earth-day.jpg',
-    atmosphereColor: 0x8fd9ff,
-    atmosphereIntensity: 0.55,
+    atmosphereColor: 0x7fd8ff,
+    atmosphereColor2: 0xd7f4ff,
+    atmosphereIntensity: 0.78,
+    atmosphereFalloff: 3.6,
   },
   marble: {
     id: 'marble',
     name: 'Blue Marble',
     description: 'Vibrant NASA azure oceans & crisp continents',
     url: '/textures/earth-blue-marble.jpg',
-    atmosphereColor: 0x38bdf8,
-    atmosphereIntensity: 0.6,
+    atmosphereColor: 0x4cc9ff,
+    atmosphereColor2: 0xdaf6ff,
+    atmosphereIntensity: 0.86,
+    atmosphereFalloff: 3.3,
   },
   atlas: {
     id: 'atlas',
     name: 'Cartographic Atlas',
     description: 'Light geographic relief with visible graticule',
     url: '/textures/earth-atlas.jpg',
-    atmosphereColor: 0x6ee7b7,
-    atmosphereIntensity: 0.5,
+    atmosphereColor: 0x7be7c4,
+    atmosphereColor2: 0xe8fff8,
+    atmosphereIntensity: 0.66,
+    atmosphereFalloff: 3.8,
   },
   // Compatibility fallbacks for existing saved preferences
   night: {
@@ -68,16 +75,20 @@ export const GLOBE_TEXTURES = {
     name: 'Blue Marble',
     description: 'Vibrant NASA azure oceans & crisp continents',
     url: '/textures/earth-blue-marble.jpg',
-    atmosphereColor: 0x38bdf8,
-    atmosphereIntensity: 0.6,
+    atmosphereColor: 0x4cc9ff,
+    atmosphereColor2: 0xdaf6ff,
+    atmosphereIntensity: 0.86,
+    atmosphereFalloff: 3.3,
   },
   dark: {
     id: 'atlas',
     name: 'Cartographic Atlas',
     description: 'Light geographic relief with visible graticule',
     url: '/textures/earth-atlas.jpg',
-    atmosphereColor: 0x6ee7b7,
-    atmosphereIntensity: 0.5,
+    atmosphereColor: 0x7be7c4,
+    atmosphereColor2: 0xe8fff8,
+    atmosphereIntensity: 0.66,
+    atmosphereFalloff: 3.8,
   },
 }
 
@@ -255,30 +266,54 @@ function disposeObject(object) {
   })
 }
 
-function makeAtmosphereMaterial() {
+function makeAtmosphereMaterial({
+  color = COLORS.atmosphere,
+  color2 = COLORS.atmosphereOuter,
+  intensity = 0.78,
+  falloff = 3.6,
+  alphaScale = 1,
+  blending = THREE.AdditiveBlending,
+} = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
-      glowColor: { value: new THREE.Color(COLORS.atmosphere) },
-      intensity: { value: 0.55 },
+      glowColor: { value: new THREE.Color(color) },
+      glowColor2: { value: new THREE.Color(color2) },
+      intensity: { value: intensity },
+      falloff: { value: falloff },
+      alphaScale: { value: alphaScale },
     },
     vertexShader: `
       varying vec3 vNormal;
+      varying vec3 vViewPosition;
       void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewPosition = mvPosition.xyz;
         vNormal = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
       }
     `,
     fragmentShader: `
       uniform vec3 glowColor;
+      uniform vec3 glowColor2;
       uniform float intensity;
+      uniform float falloff;
+      uniform float alphaScale;
       varying vec3 vNormal;
+      varying vec3 vViewPosition;
       void main() {
-        float rim = pow(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.2);
-        gl_FragColor = vec4(glowColor, 1.0) * clamp(rim * intensity, 0.0, 1.0);
+        vec3 viewDir = normalize(-vViewPosition);
+        // Fresnel-like rim: strongest at grazing angles (planet limb)
+        float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), falloff);
+        // A softer inner haze keeps the edge from looking like a neon ring
+        float haze = pow(1.0 - max(dot(vNormal, viewDir), 0.0), max(falloff * 0.45, 1.2));
+        float alpha = clamp((fresnel * 0.85 + haze * 0.35) * intensity, 0.0, 1.0) * alphaScale;
+        // Warm/cool blend: inner limb slightly brighter/whiter, outer edge richer color
+        vec3 color = mix(glowColor, glowColor2, clamp(fresnel * 1.1, 0.0, 1.0));
+        gl_FragColor = vec4(color, alpha);
       }
     `,
     side: THREE.BackSide,
-    blending: THREE.AdditiveBlending,
+    blending,
     transparent: true,
     depthWrite: false,
   })
@@ -433,33 +468,35 @@ export class GlobeEngine {
     )
     this.scene.add(this.globe)
 
-    this.atmosphereMaterial = makeAtmosphereMaterial()
-    if (config.atmosphereColor) {
-      this.atmosphereMaterial.uniforms.glowColor.value.set(config.atmosphereColor)
-    }
-    if (config.atmosphereIntensity) {
-      this.atmosphereMaterial.uniforms.intensity.value = config.atmosphereIntensity
-    }
+    this.atmosphereMaterial = makeAtmosphereMaterial({
+      color: config.atmosphereColor ?? COLORS.atmosphere,
+      color2: config.atmosphereColor2 ?? COLORS.atmosphereOuter,
+      intensity: config.atmosphereIntensity ?? 0.78,
+      falloff: config.atmosphereFalloff ?? 3.6,
+      alphaScale: 1,
+    })
 
+    // Inner atmosphere: crisp limb/rim like real Rayleigh scattering edge.
     this.atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(GLOBE_RADIUS * 1.14, 64, 64),
+      new THREE.SphereGeometry(GLOBE_RADIUS * 1.085, 72, 72),
       this.atmosphereMaterial,
     )
     this.scene.add(this.atmosphere)
 
-    // A pale outline keeps the globe crisp against the bright sky.
-    const halo = new THREE.Mesh(
-      new THREE.SphereGeometry(GLOBE_RADIUS * 1.21, 48, 48),
-      new THREE.MeshBasicMaterial({
-        color: 0xbfeaff,
-        transparent: true,
-        opacity: 0.05,
-        side: THREE.BackSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
+    // Outer atmosphere: soft scattering haze for depth.
+    this.atmosphereOuterMaterial = makeAtmosphereMaterial({
+      color: config.atmosphereColor ?? COLORS.atmosphere,
+      color2: config.atmosphereColor2 ?? COLORS.atmosphereOuter,
+      intensity: (config.atmosphereIntensity ?? 0.78) * 0.55,
+      falloff: (config.atmosphereFalloff ?? 3.6) * 0.72,
+      alphaScale: 0.9,
+      blending: THREE.NormalBlending,
+    })
+    this.atmosphereOuter = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_RADIUS * 1.24, 64, 64),
+      this.atmosphereOuterMaterial,
     )
-    this.scene.add(halo)
+    this.scene.add(this.atmosphereOuter)
   }
 
   setTexture(key = 'day') {
@@ -496,13 +533,26 @@ export class GlobeEngine {
       )
     }
 
-    if (this.atmosphereMaterial && this.atmosphereMaterial.uniforms) {
-      if (config.atmosphereColor) {
-        this.atmosphereMaterial.uniforms.glowColor.value.set(config.atmosphereColor)
-      }
-      if (config.atmosphereIntensity) {
-        this.atmosphereMaterial.uniforms.intensity.value = config.atmosphereIntensity
-      }
+    this.applyAtmosphereConfig(config)
+  }
+
+  applyAtmosphereConfig(config = {}) {
+    const color = config.atmosphereColor ?? COLORS.atmosphere
+    const color2 = config.atmosphereColor2 ?? COLORS.atmosphereOuter
+    const intensity = config.atmosphereIntensity ?? 0.78
+    const falloff = config.atmosphereFalloff ?? 3.6
+
+    if (this.atmosphereMaterial?.uniforms) {
+      this.atmosphereMaterial.uniforms.glowColor.value.set(color)
+      this.atmosphereMaterial.uniforms.glowColor2.value.set(color2)
+      this.atmosphereMaterial.uniforms.intensity.value = intensity
+      this.atmosphereMaterial.uniforms.falloff.value = falloff
+    }
+    if (this.atmosphereOuterMaterial?.uniforms) {
+      this.atmosphereOuterMaterial.uniforms.glowColor.value.set(color)
+      this.atmosphereOuterMaterial.uniforms.glowColor2.value.set(color2)
+      this.atmosphereOuterMaterial.uniforms.intensity.value = intensity * 0.55
+      this.atmosphereOuterMaterial.uniforms.falloff.value = falloff * 0.72
     }
   }
 
