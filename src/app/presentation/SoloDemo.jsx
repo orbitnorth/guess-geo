@@ -118,6 +118,7 @@ export function SoloDemo() {
             <span className="demo-pill muted">Round 2 / 5</span>
           </div>
           <div className="demo-photo-wrap">
+            <img className="demo-photo-blur" src={ANSWER.img} alt="" aria-hidden="true" />
             <img src={ANSWER.img} alt="Mystery location photo — can you place it?" />
             <div className="demo-photo-overlay">Where is this place?</div>
           </div>

@@ -130,7 +130,9 @@ export function SlidesContent() {
         <div className="hero-copy">
           <span className="hero-overline">WebGL · Three.js · Academic Project</span>
           <h1 className="hero-title">
-            GeoGuess <span className="grad">Globe 3D</span>
+            GeoGuess
+            <br />
+            <span className="grad">Globe 3D</span>
           </h1>
           <p className="hero-sub">
             An interactive 3D geography game where players explore satellite photos, place a guess on the globe, and score by proximity.
@@ -140,9 +142,6 @@ export function SlidesContent() {
             <span className="hero-chip">⚔️ 1v1 duels</span>
             <span className="hero-chip">🌐 Real-time 3D globe</span>
           </div>
-        </div>
-        <div className="hero-globe-panel">
-          <div data-globe-mount="true" aria-label="3D globe preview" style={{ width: '100%', height: '100%' }} />
         </div>
       </div>
       <div className="team-row">
@@ -253,6 +252,31 @@ export function SlidesContent() {
             <><strong>Performance badges:</strong> bronze, silver, and gold medals at podium finish.</>,
           ]} />
         </Card>
+      </div>
+    </Slide>
+
+    {/* 5b - GlobeEngine structure (first presenter) */}
+    <Slide part="1" title="Inside GlobeEngine: Anatomy of the 3D Engine" speaker="Mallahi Mohammed: Engine Structure" topic="Engine Structure"
+      lead="One file owns every pixel of WebGL. React never touches Three.js directly.">
+      <h3 className="mini-section">Anatomy of GlobeEngine.js</h3>
+      <div className="mini-grid">
+        <div className="mini-card"><span className="mini-icon">🛠️</span><h4>1 · Setup</h4><p>Renderer, camera, lights, damped orbit controls.</p></div>
+        <div className="mini-card"><span className="mini-icon">🌐</span><h4>2 · Globe build</h4><p>Sphere mesh, atmosphere shells, cloud layer.</p></div>
+        <div className="mini-card"><span className="mini-icon">🗺️</span><h4>3 · Textures</h4><p>Async loader with cache. One call swaps the skin.</p></div>
+        <div className="mini-card"><span className="mini-icon">🚩</span><h4>4 · Markers &amp; arcs</h4><p>Cloth flags, elevated arcs, traveling dots.</p></div>
+        <div className="mini-card"><span className="mini-icon">🎯</span><h4>5 · Picking</h4><p>Raycast to surface, normal-aligned pins.</p></div>
+        <div className="mini-card"><span className="mini-icon">🎬</span><h4>6 · Camera flights</h4><p>Eased moves framing one pin, or three in duels.</p></div>
+        <div className="mini-card"><span className="mini-icon">♻️</span><h4>7 · Loop &amp; cleanup</h4><p>Delta-timed tick, resize observer, full dispose.</p></div>
+      </div>
+      <h3 className="mini-section">Concepts it relies on</h3>
+      <div className="mini-grid concepts">
+        <div className="mini-card"><span className="mini-icon">🔌</span><h4>Decoupled engine</h4><p>React owns rules, engine owns pixels, callbacks bridge them.</p></div>
+        <div className="mini-card"><span className="mini-icon">☁️</span><h4>Procedural clouds</h4><p>Painted on a canvas at runtime. No asset file needed.</p></div>
+        <div className="mini-card"><span className="mini-icon">✨</span><h4>GLSL Fresnel shader</h4><p>Rim glow computed per fragment from the view angle.</p></div>
+        <div className="mini-card"><span className="mini-icon">🌈</span><h4>Interpolation</h4><p>Surface paths and Catmull-Rom curves for arcs and camera.</p></div>
+        <div className="mini-card"><span className="mini-icon">📐</span><h4>Raycast + normals</h4><p>Clicks become lat/lon; pins align to the sphere.</p></div>
+        <div className="mini-card"><span className="mini-icon">🌊</span><h4>Vertex displacement</h4><p>Cloth waves by moving vertices every frame.</p></div>
+        <div className="mini-card"><span className="mini-icon">🧹</span><h4>Lifecycle</h4><p>Cached textures, full disposal, safe async teardown.</p></div>
       </div>
     </Slide>
 
@@ -435,20 +459,20 @@ export function SlidesContent() {
               </radialGradient>
             </defs>
             <rect width="320" height="220" fill="#f7fcff" />
-            <circle cx="160" cy="118" r="52" fill="url(#gGlow)" stroke="#7fc6e8" strokeWidth="2" />
-            <circle cx="160" cy="118" r="52" fill="none" stroke="#d9eef8" strokeWidth="8" opacity="0.9" />
-            <text x="160" y="122" textAnchor="middle" fontSize="11" fill="#ffffff" fontWeight="700">Globe</text>
-            <line x1="58" y1="58" x2="122" y2="95" stroke="#ffbf69" strokeWidth="4" />
-            <circle cx="48" cy="48" r="12" fill="#ffd38a" stroke="#f2a93b" strokeWidth="2" />
-            <text x="24" y="28" fontSize="11" fill="#c77a00" fontWeight="800">Key</text>
-            <line x1="262" y1="70" x2="198" y2="100" stroke="#7fd3ff" strokeWidth="4" />
-            <circle cx="272" cy="60" r="10" fill="#d9f3ff" stroke="#5bb7e6" strokeWidth="2" />
-            <text x="252" y="36" fontSize="11" fill="#1a7fb3" fontWeight="800">Fill</text>
-            <line x1="238" y1="188" x2="196" y2="154" stroke="#c7b2ff" strokeWidth="4" />
-            <circle cx="248" cy="196" r="10" fill="#efe9ff" stroke="#9b7bff" strokeWidth="2" />
-            <text x="228" y="214" fontSize="11" fill="#6f56d8" fontWeight="800">Rim</text>
-            <path d="M210 78 A58 58 0 0 1 210 158" fill="none" stroke="#9b7bff" strokeWidth="5" strokeLinecap="round" />
-            <text x="224" y="120" fontSize="10" fill="#6f56d8" fontWeight="700">edge light</text>
+            <line x1="54" y1="46" x2="121" y2="73" stroke="#f2a93b" strokeWidth="4" strokeLinecap="round" />
+            <line x1="266" y1="46" x2="199" y2="73" stroke="#5bb7e6" strokeWidth="4" strokeLinecap="round" />
+            <line x1="262" y1="166" x2="206" y2="138" stroke="#9b7bff" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="160" cy="112" r="63" fill="none" stroke="#cfeafd" strokeWidth="5" opacity="0.6" />
+            <circle cx="160" cy="112" r="56" fill="url(#gGlow)" stroke="#7fc6e8" strokeWidth="2" />
+            <path d="M203 64 A64 64 0 0 1 203 160" fill="none" stroke="#9b7bff" strokeWidth="5" strokeLinecap="round" />
+            <text x="160" y="116" textAnchor="middle" fontSize="12" fill="#ffffff" fontWeight="700">Globe</text>
+            <circle cx="44" cy="38" r="11" fill="#ffd38a" stroke="#e89b1c" strokeWidth="2" />
+            <text x="44" y="22" textAnchor="middle" fontSize="11" fill="#b97a00" fontWeight="800">Key light</text>
+            <circle cx="276" cy="38" r="10" fill="#d9f3ff" stroke="#5bb7e6" strokeWidth="2" />
+            <text x="276" y="22" textAnchor="middle" fontSize="11" fill="#1a7fb3" fontWeight="800">Fill light</text>
+            <circle cx="272" cy="176" r="10" fill="#efe9ff" stroke="#9b7bff" strokeWidth="2" />
+            <text x="272" y="202" textAnchor="middle" fontSize="11" fill="#6f56d8" fontWeight="800">Rim light</text>
+            <text x="230" y="116" fontSize="10.5" fill="#6f56d8" fontWeight="700">edge glow</text>
           </svg>
         </VisualCard>
 
@@ -460,42 +484,34 @@ export function SlidesContent() {
               </radialGradient>
             </defs>
             <rect width="320" height="220" fill="#f5fbff" />
-            <circle cx="150" cy="112" r="58" fill="url(#earth2)" />
-            <circle cx="150" cy="112" r="64" fill="none" stroke="#9ee8ff" strokeWidth="10" opacity="0.45" />
-            <circle cx="150" cy="112" r="72" fill="none" stroke="#bff1ff" strokeWidth="8" opacity="0.25" />
-            <path d="M205 60 A70 70 0 0 1 205 164" fill="none" stroke="#dfffff" strokeWidth="6" strokeLinecap="round" />
-            <line x1="205" y1="112" x2="286" y2="82" stroke="#6b8ea1" strokeWidth="1.5" />
-            <text x="232" y="74" fontSize="11" fill="#567487" fontWeight="700">stronger rim</text>
-            <text x="232" y="88" fontSize="11" fill="#567487">at grazing angle</text>
-            <line x1="150" y1="112" x2="236" y2="112" stroke="#ffffff" strokeWidth="1.5" strokeDasharray="4 4" />
-            <text x="154" y="128" fontSize="10" fill="#eaf9ff">center = weaker glow</text>
+            <circle cx="128" cy="104" r="64" fill="none" stroke="#9ee8ff" strokeWidth="6" opacity="0.35" />
+            <circle cx="128" cy="104" r="71" fill="none" stroke="#bff1ff" strokeWidth="5" opacity="0.18" />
+            <circle cx="128" cy="104" r="58" fill="url(#earth2)" />
+            <path d="M165 57 A60 60 0 0 1 165 151" fill="none" stroke="#38b6e8" strokeWidth="6" strokeLinecap="round" />
+            <line x1="128" y1="104" x2="170" y2="78" stroke="#7fb8cc" strokeWidth="1.5" strokeDasharray="4 4" />
+            <circle cx="170" cy="78" r="3.5" fill="#38b6e8" />
+            <text x="198" y="72" fontSize="11" fill="#567487" fontWeight="700">stronger rim</text>
+            <text x="198" y="87" fontSize="10.5" fill="#567487">at grazing angles</text>
+            <text x="128" y="198" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="700">center: weaker glow</text>
           </svg>
         </VisualCard>
 
-        <VisualCard title="Texture Presets / PBR Inputs"
-          caption="Same sphere geometry, different texture inputs and material settings.">
-          <svg className="visual-svg" viewBox="0 0 320 220" role="img" aria-label="Texture preset examples">
-            <rect width="320" height="220" fill="#f7fcff" />
-            <g transform="translate(28,28)">
-              <circle cx="42" cy="42" r="42" fill="#4ea7d8" />
-              <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#8fd06a" />
-              <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">DAY</text>
-            </g>
-            <g transform="translate(118,28)">
-              <circle cx="42" cy="42" r="42" fill="#173a57" />
-              <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#35516a" />
-              <circle cx="24" cy="30" r="2" fill="#ffe78a" /><circle cx="58" cy="62" r="1.8" fill="#ffe78a" /><circle cx="64" cy="34" r="1.5" fill="#ffe78a" />
-              <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">NIGHT</text>
-            </g>
-            <g transform="translate(208,28)">
-              <circle cx="42" cy="42" r="42" fill="#8fc9ea" />
-              <path d="M10 45 C20 30,35 28,45 40 C58 35,70 45,74 58 C62 72,35 78,18 66 Z" fill="#d9e4dd" />
-              <text x="42" y="102" textAnchor="middle" fontSize="11" fill="#567487" fontWeight="800">TOPO</text>
-            </g>
-            <rect x="24" y="150" width="272" height="44" rx="12" fill="#ffffff" stroke="#e3edf2" />
-            <text x="40" y="168" fontSize="10" fill="#567487" fontWeight="700">PBR maps:</text>
-            <text x="40" y="184" fontSize="10" fill="#567487">albedo (color) + normal (relief) + specular (reflection)</text>
-          </svg>
+        <VisualCard title="Texture Presets, Real Files"
+          caption="Same sphere geometry; the Settings picker swaps only this texture map. Shown: the actual preset images.">
+          <div className="texture-trio">
+            <figure>
+              <span className="texture-orb"><img src="/textures/earth-day.jpg" alt="Day Satellite texture" loading="lazy" /></span>
+              <figcaption>Day Satellite</figcaption>
+            </figure>
+            <figure>
+              <span className="texture-orb"><img src="/textures/earth-blue-marble.jpg" alt="Blue Marble texture" loading="lazy" /></span>
+              <figcaption>Blue Marble</figcaption>
+            </figure>
+            <figure>
+              <span className="texture-orb"><img src="/textures/earth-atlas.jpg" alt="Cartographic Atlas texture" loading="lazy" /></span>
+              <figcaption>Atlas</figcaption>
+            </figure>
+          </div>
         </VisualCard>
       </div>
     </Slide>

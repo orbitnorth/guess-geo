@@ -123,6 +123,10 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const duelRevealHandledRef = useRef(false)
   const friendGuessSubmittedRef = useRef(false)
   const p1LockedInRef = useRef(false)
+  // True while the pin is being moved with the arrow keys: the confirm
+  // button stays hidden (it would otherwise chase the moving flag).
+  const keyboardPlacingRef = useRef(false)
+  const keyboardPlacingTimeoutRef = useRef(null)
 
   const stageRef = useRef(null)
   const confirmRef = useRef(null)
@@ -237,6 +241,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       engine.dispose()
       engineRef.current = null
       sound.stopReactions?.()
+      if (keyboardPlacingTimeoutRef.current) clearTimeout(keyboardPlacingTimeoutRef.current)
     }
   }, [])
 
@@ -321,6 +326,11 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const handleFlagScreen = useCallback((info) => {
     const button = confirmRef.current
     if (!button) return
+
+    if (keyboardPlacingRef.current) {
+      button.style.visibility = 'hidden'
+      return
+    }
 
     if (!info || !info.visible) {
       button.style.visibility = 'hidden'
@@ -1077,6 +1087,14 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         return
     }
     event.preventDefault()
+    // Hide the confirm button while arrow-placing; it reappears ~0.9s
+    // after the last arrow press (once the flag screen tracking resumes).
+    keyboardPlacingRef.current = true
+    if (confirmRef.current) confirmRef.current.style.visibility = 'hidden'
+    if (keyboardPlacingTimeoutRef.current) clearTimeout(keyboardPlacingTimeoutRef.current)
+    keyboardPlacingTimeoutRef.current = setTimeout(() => {
+      keyboardPlacingRef.current = false
+    }, 900)
     handlePick({ lat, lon })
   }
 

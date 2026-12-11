@@ -48,6 +48,7 @@ export const GLOBE_TEXTURES = {
     atmosphereColor2: 0xd7f4ff,
     atmosphereIntensity: 0.78,
     atmosphereFalloff: 3.6,
+    cloudOpacity: 0.5,
   },
   marble: {
     id: 'marble',
@@ -58,6 +59,7 @@ export const GLOBE_TEXTURES = {
     atmosphereColor2: 0xdaf6ff,
     atmosphereIntensity: 0.86,
     atmosphereFalloff: 3.3,
+    cloudOpacity: 0.42,
   },
   atlas: {
     id: 'atlas',
@@ -68,6 +70,7 @@ export const GLOBE_TEXTURES = {
     atmosphereColor2: 0xe8fff8,
     atmosphereIntensity: 0.66,
     atmosphereFalloff: 3.8,
+    cloudOpacity: 0.16,
   },
   // Compatibility fallbacks for existing saved preferences
   night: {
@@ -79,6 +82,7 @@ export const GLOBE_TEXTURES = {
     atmosphereColor2: 0xdaf6ff,
     atmosphereIntensity: 0.86,
     atmosphereFalloff: 3.3,
+    cloudOpacity: 0.42,
   },
   dark: {
     id: 'atlas',
@@ -89,11 +93,63 @@ export const GLOBE_TEXTURES = {
     atmosphereColor2: 0xe8fff8,
     atmosphereIntensity: 0.66,
     atmosphereFalloff: 3.8,
+    cloudOpacity: 0.16,
   },
 }
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
 const Z_AXIS = new THREE.Vector3(0, 0, 1)
+
+// Procedural equirectangular cloud layer: clustered soft blobs drawn with
+// horizontal wrap copies so the texture tiles seamlessly around the sphere.
+// Deterministic seed so every load (and every demo) gets the same sky.
+function makeCloudTexture() {
+  const W = 1024
+  const H = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+
+  let seed = 1337
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+
+  const blob = (x, y, r, alpha) => {
+    for (const ox of [-W, 0, W]) {
+      const g = ctx.createRadialGradient(x + ox, y, 0, x + ox, y, r)
+      g.addColorStop(0, `rgba(255,255,255,${alpha})`)
+      g.addColorStop(0.55, `rgba(255,255,255,${alpha * 0.55})`)
+      g.addColorStop(1, 'rgba(255,255,255,0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(x + ox, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  // Cloud clusters, denser in the mid-latitudes (screen middle of the map)
+  for (let c = 0; c < 90; c++) {
+    const cx = rand() * W
+    const cy = H * 0.14 + rand() * H * 0.72
+    const drift = (rand() - 0.5) * 70
+    const n = 5 + Math.floor(rand() * 7)
+    for (let i = 0; i < n; i++) {
+      blob(cx + (rand() - 0.5) * 160 + drift, cy + (rand() - 0.5) * 48, 18 + rand() * 54, 0.1 + rand() * 0.2)
+    }
+  }
+  // Wispy large-scale bands
+  for (let s = 0; s < 26; s++) {
+    blob(rand() * W, H * 0.15 + rand() * H * 0.7, 60 + rand() * 90, 0.05 + rand() * 0.07)
+  }
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.wrapS = THREE.RepeatWrapping
+  return tex
+}
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3)
@@ -474,6 +530,21 @@ export class GlobeEngine {
     )
     this.scene.add(this.globe)
 
+    // Drifting cloud layer just above the surface (own slow rotation in tick)
+    this.cloudMaterial = new THREE.MeshStandardMaterial({
+      map: makeCloudTexture(),
+      transparent: true,
+      opacity: config.cloudOpacity ?? 0.5,
+      depthWrite: false,
+      roughness: 1,
+      metalness: 0,
+    })
+    this.clouds = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_RADIUS * 1.018, 64, 64),
+      this.cloudMaterial,
+    )
+    this.scene.add(this.clouds)
+
     this.atmosphereMaterial = makeAtmosphereMaterial({
       color: config.atmosphereColor ?? COLORS.atmosphere,
       color2: config.atmosphereColor2 ?? COLORS.atmosphereOuter,
@@ -541,6 +612,10 @@ export class GlobeEngine {
           console.warn('Failed to load globe texture:', config.url, err)
         },
       )
+    }
+
+    if (this.cloudMaterial) {
+      this.cloudMaterial.opacity = config.cloudOpacity ?? 0.5
     }
 
     this.applyAtmosphereConfig(config)
@@ -940,6 +1015,7 @@ export class GlobeEngine {
     this.elapsed += delta
 
     this.updateFlight(delta)
+    if (this.clouds) this.clouds.rotation.y += delta * 0.008
     this.controls.update()
     this.updateFlags()
     this.updateHover()

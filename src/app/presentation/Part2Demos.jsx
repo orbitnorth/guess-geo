@@ -23,7 +23,7 @@ export function TextureRevealDemo() {
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(35, w() / h(), 0.1, 100)
-    camera.position.set(0, 0, 4.2)
+    camera.position.set(0, 0, 5.6)
 
     scene.add(new THREE.AmbientLight(0xffffff, 1.15))
     const dir = new THREE.DirectionalLight(0xffffff, 1.25)
@@ -134,7 +134,7 @@ export function LightingDemo() {
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(35, w() / h(), 0.1, 100)
-    camera.position.set(0, 0, 4.2)
+    camera.position.set(0, 0, 5.6)
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.18)
     scene.add(ambient)

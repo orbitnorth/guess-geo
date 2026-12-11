@@ -23,6 +23,7 @@ export function IntroScreen({
           </span>
           <div className="brand-text">
             <strong>GeoGuess</strong>
+            <span className="hero-edition-badge">Globe Edition</span>
           </div>
         </div>
 
@@ -100,6 +101,11 @@ export function IntroScreen({
       <main className="hero-body">
         {/* Left Column: Copy & Actions */}
         <div className="hero-content">
+          <span className="hero-eyebrow">
+            <Icon name="pin" size={15} strokeWidth={2.2} />
+            91 real places · 5 rounds · 25,000 pts
+          </span>
+
           <h1 className="hero-title">
             Spin the globe.
             <br />
@@ -107,35 +113,40 @@ export function IntroScreen({
           </h1>
 
           <p className="hero-desc">
-            Five mystery photographs from across the continents. Inspect architecture, road markings, light, and natural wonders, rotate the interactive 3D WebGL globe, and plant your flag to score up to 25,000 points.
+            Five mystery photographs from across the continents. Study the clues, rotate the interactive 3D globe, and plant your flag. The closer you land, the more you score.
           </p>
 
-          <div className="hero-cta-group">
-            <button
-              type="button"
-              className="btn btn-green btn-hero-start"
-              onClick={onStart}
-            >
-              <span>Solo Expedition</span>
-              <Icon name="arrowRight" size={19} strokeWidth={2.4} />
+          <div className="mode-cards">
+            <button type="button" className="mode-card mode-card-solo" onClick={onStart}>
+              <span className="mode-icon">
+                <Icon name="compass" size={17} strokeWidth={2.2} />
+              </span>
+              <span className="mode-text">
+                <strong>Solo Expedition</strong>
+              </span>
+              <span className="mode-arrow">→</span>
             </button>
 
-            <button
-              type="button"
-              className="btn btn-hero-duel"
-              onClick={onOpenDuel}
-            >
-              <Icon name="swords" size={18} strokeWidth={2.2} />
-              <span>1v1 Duel</span>
+            <button type="button" className="mode-card mode-card-duel" onClick={onOpenDuel}>
+              <span className="mode-icon">
+                <Icon name="swords" size={16} strokeWidth={2.2} />
+              </span>
+              <span className="mode-text">
+                <strong>1v1 Duel</strong>
+              </span>
+              <span className="mode-arrow">→</span>
             </button>
+          </div>
 
-            <button
-              type="button"
-              className="btn btn-ghost btn-hero-secondary"
-              onClick={onOpenLeaderboard}
-            >
-              <Icon name="trophy" size={17} />
-              <span>Leaderboard</span>
+          <div className="hero-meta">
+            <span className="hero-meta-item">
+              <Icon name="image" size={16} strokeWidth={2.1} /> Real satellite photos
+            </span>
+            <span className="hero-meta-item">
+              <Icon name="target" size={16} strokeWidth={2.1} /> Bullseye bonus tiers
+            </span>
+            <button type="button" className="hero-meta-link" onClick={onOpenLeaderboard}>
+              <Icon name="trophy" size={16} strokeWidth={2.1} /> Global leaderboard
             </button>
           </div>
         </div>
@@ -168,7 +179,8 @@ export function IntroScreen({
               <div className="hero-speech-bubble">
                 Ready for takeoff? 🚀
               </div>
-              <Mascot className="hero-mascot-visual" size={290} />
+              <Mascot className="hero-mascot-visual" size={250} />
+              <div className="hero-ground-shadow" aria-hidden="true" />
             </div>
 
             {/* Ambient twinkling sparkles */}

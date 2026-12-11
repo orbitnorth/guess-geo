@@ -10,21 +10,18 @@ const TEXTURE_OPTIONS = [
     name: 'Day Satellite',
     tag: 'Natural',
     description: 'Natural daylight satellite photography & terrain',
-    previewClass: 'preview-day',
   },
   {
     id: 'marble',
     name: 'Blue Marble',
     tag: 'Vibrant',
     description: 'Vivid NASA azure oceans & crisp continents',
-    previewClass: 'preview-marble',
   },
   {
     id: 'atlas',
     name: 'Cartographic Atlas',
     tag: 'Topographic',
     description: 'Light geographic relief with visible graticule',
-    previewClass: 'preview-atlas',
   },
 ]
 
@@ -54,7 +51,7 @@ export function SettingsModal({
       footer={
         <button
           type="button"
-          className="btn-modal-action btn-full-action"
+          className="btn btn-green btn-full-action"
           onClick={onClose}
         >
           <Icon name="check" size={17} strokeWidth={2.4} />
@@ -137,9 +134,14 @@ export function SettingsModal({
                 className={`texture-card ${isSelected ? 'is-active' : ''}`}
                 onClick={() => onGlobeTextureChange(item.id)}
               >
-                <div className={`texture-preview-orb ${item.previewClass}`}>
-                  <div className="orb-atmosphere" />
-                  <div className="orb-details" />
+                <div className="texture-preview-orb">
+                  <img
+                    src={GLOBE_TEXTURES[item.id]?.url}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <span className="orb-shade" aria-hidden="true" />
                 </div>
                 <div className="texture-meta">
                   <div className="texture-meta-top">

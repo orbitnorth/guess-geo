@@ -73,14 +73,6 @@ export function PresentationDeck() {
     else document.exitFullscreen().catch(() => {})
   }, [])
 
-  const jumpToPart = useCallback(
-    (partId) => {
-      const first = slidesMeta.find((s) => s.part === partId)
-      if (first) goTo(first.index)
-    },
-    [slidesMeta, goTo]
-  )
-
   // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -129,7 +121,7 @@ export function PresentationDeck() {
     let cancelled = false
     let timer = 0
     const init = () => {
-      const mount = viewportRef.current?.querySelector('[data-globe-mount="true"]')
+      const mount = document.querySelector('[data-globe-mount="true"]')
       if (!mount) return false
       if (mount.clientWidth < 50 || mount.clientHeight < 50) return false
       import('@/game/GlobeEngine')
@@ -171,39 +163,12 @@ export function PresentationDeck() {
 
   return (
     <div className="presentation-root">
-      <header className="deck-header">
-        <div className="deck-brand">
-          <span className="brand-mark" aria-hidden="true">🌍</span>
-          <span>
-            GeoGuess Globe <span className="brand-sub">presentation</span>
-          </span>
-        </div>
-
-        <nav className="part-segments" aria-label="Deck sections">
-          {PARTS.map((part) => (
-            <button
-              key={part.id}
-              type="button"
-              data-part={part.id}
-              className={`part-seg${activeMeta?.part === part.id ? ' is-active' : ''}`}
-              onClick={() => jumpToPart(part.id)}
-            >
-              {part.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="deck-tools">
-          {activeMeta?.speaker && <span className="speaker-chip" title={activeMeta.speaker}>{activeMeta.speaker}</span>}
-          <button type="button" className="tool-btn" onClick={() => setOverviewOpen(true)} aria-label="Open slide overview (O)">
-            ▦ Overview
-          </button>
-          <button type="button" className="tool-btn" onClick={toggleFullscreen} aria-label="Toggle fullscreen (F)">
-            ⛶ Fullscreen
-          </button>
-        </div>
-      </header>
-
+      {/* Title-slide globe, mounted at deck root so it can bleed off the page edge */}
+      <div
+        className={`hero-globe-bleed${current === 0 ? '' : ' is-hidden'}`}
+        data-globe-mount="true"
+        aria-hidden="true"
+      />
       <main className="slide-viewport" ref={viewportRef}>
         <SlidesContent />
       </main>
@@ -218,12 +183,8 @@ export function PresentationDeck() {
             <div className="progress-fill" style={{ width: `${pct}%` }} />
           </div>
           <div className="footer-meta">
-            <span>{total ? `Slide ${current + 1} of ${total}` : ''}{activeMeta?.part ? ` · ${PART_LABEL[activeMeta.part] || ''}` : ''}</span>
-            <span className="kbd-hints">
-              <span><kbd>←</kbd><kbd>→</kbd> navigate</span>
-              <span><kbd>O</kbd> overview</span>
-              <span><kbd>F</kbd> fullscreen</span>
-            </span>
+            <span>{total ? `${current + 1} / ${total}` : ''}</span>
+            <span className="footer-part">{activeMeta?.part ? PART_LABEL[activeMeta.part] || '' : ''}</span>
           </div>
         </div>
 
