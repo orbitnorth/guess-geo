@@ -110,42 +110,42 @@ export function SoloDemo() {
   ]
 
   return (
-    <div className="demo-shell demo-shell-real">
-      <div className="demo-photo-card demo-photo-card-real">
-        <div className="demo-map-top">
-          <span className="demo-pill">Mystery photo</span>
-          <span className="demo-pill muted">Round 2 / 5</span>
-        </div>
-        <div className="demo-real-photo-wrap">
-          <img src={ANSWER.img} alt="Mystery location photo — can you place it?" className="demo-real-photo" />
-          <div className="demo-real-photo-overlay">
-            <span>Where is this place?</span>
+    <div className="demo-shell">
+      <div className="demo-grid">
+        <div className="demo-pane">
+          <div className="demo-top">
+            <span className="demo-pill">Mystery photo</span>
+            <span className="demo-pill muted">Round 2 / 5</span>
           </div>
+          <div className="demo-photo-wrap">
+            <img src={ANSWER.img} alt="Mystery location photo — can you place it?" />
+            <div className="demo-photo-overlay">Where is this place?</div>
+          </div>
+          <p className="demo-hint">Use visual clues, then rotate the globe and place your pin.</p>
         </div>
-        <div className="demo-photo-hint">Use visual clues, then rotate the globe and place your pin.</div>
-      </div>
 
-      <div className="demo-map-card demo-map-card-real">
-        <div className="demo-map-top">
-          <span className="demo-pill">3D Globe</span>
-          <span className={`demo-pill ${step === 4 ? 'good' : ''}`}>{labels[step]}</span>
-        </div>
-        <div className="demo-globe-wrap">
-          <div ref={mountRef} className="demo-globe-mount" aria-label="Demo globe animation" />
-          {step === 3 && <div className="demo-confirm-pop">Guess locked in</div>}
-          {step === 4 && (
-            <div className="demo-score-pop">
-              <strong>{DEMO_POINTS.toLocaleString()} pts</strong>
-              <span>{Math.round(DEMO_DISTANCE_KM).toLocaleString()} km away</span>
-            </div>
-          )}
-        </div>
-        <div className="demo-step-row">
-          {['Observe', 'Rotate', 'Place pin', 'Confirm', 'Reveal'].map((label, i) => (
-            <span key={label} className={`demo-step-chip ${i === step ? 'is-active' : ''} ${i < step ? 'is-done' : ''}`}>
-              {i + 1}. {label}
-            </span>
-          ))}
+        <div className="demo-pane">
+          <div className="demo-top">
+            <span className="demo-pill">3D Globe</span>
+            <span className={`demo-pill ${step === 4 ? 'good' : ''}`}>{labels[step]}</span>
+          </div>
+          <div className="demo-globe-box">
+            <div ref={mountRef} aria-label="Demo globe animation" style={{ width: '100%', height: '100%' }} />
+            {step === 3 && <div className="demo-confirm-pop">Guess locked in</div>}
+            {step === 4 && (
+              <div className="demo-score-pop">
+                <strong>{DEMO_POINTS.toLocaleString()} pts</strong>
+                <span>{Math.round(DEMO_DISTANCE_KM).toLocaleString()} km away</span>
+              </div>
+            )}
+          </div>
+          <div className="demo-step-row">
+            {['Observe', 'Rotate', 'Place pin', 'Confirm', 'Reveal'].map((label, i) => (
+              <span key={label} className={`demo-step-chip ${i === step ? 'is-active' : ''} ${i < step ? 'is-done' : ''}`}>
+                {i + 1}. {label}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
