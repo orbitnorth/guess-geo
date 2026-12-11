@@ -23,13 +23,13 @@ export function PresentationDeck() {
     return Array.from(root.querySelectorAll('.slide'))
   }
 
-  const showSlide = (index) => {
+  // Single DOM-sync path for slide changes (active class, title mode, badge).
+  // Called only from the [current] effect below.
+  const syncSlideDom = (index) => {
     const slides = getSlides()
     if (!slides.length) return
     const next = Math.max(0, Math.min(index, slides.length - 1))
     slides.forEach((slide, idx) => slide.classList.toggle('active', idx === next))
-    setCurrent(next)
-    setTotal(slides.length)
     rootRef.current?.classList.toggle('is-title-slide', next === 0)
 
     const active = slides[next]
@@ -64,7 +64,7 @@ export function PresentationDeck() {
           globe.controls.enableZoom = false
           globe.controls.enablePan = false
         }
-      }).catch(() => {})
+      }).catch((err) => console.warn('[PresentationDeck] hero globe failed to load:', err))
       return true
     }
     const tick = () => {
@@ -73,48 +73,44 @@ export function PresentationDeck() {
     }
     tick()
     window.addEventListener('resize', init)
-    return () => { cancelled = true; window.clearTimeout(timer); window.removeEventListener('resize', init); try { globe?.dispose?.() } catch {} }
+    return () => { cancelled = true; window.clearTimeout(timer); window.removeEventListener('resize', init); try { globe?.dispose?.() } catch (err) { console.warn('[PresentationDeck] hero globe dispose failed:', err) } }
+  }, [])
+
+  // Count slides once on mount; all later DOM syncing happens in the
+  // [current] effect below.
+  useEffect(() => {
+    setTotal(getSlides().length)
   }, [])
 
   useEffect(() => {
-    const slides = getSlides()
-    setTotal(slides.length)
-    showSlide(0)
-
     const onKeyDown = (e) => {
-      const slidesNow = getSlides()
-      const last = slidesNow.length - 1
+      const last = getSlides().length - 1
+      if (last < 0) return
+
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen()
+        return
+      }
+
+      // Pure arithmetic only — DOM/badge sync lives in the [current] effect.
       setCurrent((prev) => {
-        let next = prev
         if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Spacebar') {
           e.preventDefault()
-          next = prev >= last ? 0 : prev + 1
-        } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
-          e.preventDefault()
-          next = Math.max(0, prev - 1)
-        } else if (e.key === 'Home') {
-          e.preventDefault(); next = 0
-        } else if (e.key === 'End') {
-          e.preventDefault(); next = last
-        } else if (e.key === 'f' || e.key === 'F') {
-          toggleFullscreen(); return prev
-        } else {
-          return prev
+          return prev >= last ? 0 : prev + 1
         }
-        // apply DOM state
-        slidesNow.forEach((slide, idx) => slide.classList.toggle('active', idx === next))
-        rootRef.current?.classList.toggle('is-title-slide', next === 0)
-        const active = slidesNow[next]
-        const part = active?.getAttribute('data-part') || 'intro'
-        const speaker = active?.getAttribute('data-speaker') || 'GeoGuess Presentation'
-        const meta = PART_META[part] || PART_META.intro
-        const badge = document.getElementById('speakerBadge')
-        const badgeText = document.getElementById('badgeText')
-        const badgeIcon = document.getElementById('badgeIcon')
-        if (badge) badge.className = `member-badge ${meta.cls}`
-        if (badgeIcon) badgeIcon.textContent = meta.icon
-        if (badgeText) badgeText.textContent = speaker
-        return next
+        if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+          e.preventDefault()
+          return Math.max(0, prev - 1)
+        }
+        if (e.key === 'Home') {
+          e.preventDefault()
+          return 0
+        }
+        if (e.key === 'End') {
+          e.preventDefault()
+          return last
+        }
+        return prev
       })
     }
 
@@ -123,25 +119,13 @@ export function PresentationDeck() {
       window.removeEventListener('keydown', onKeyDown)
       rootRef.current?.classList.remove('is-title-slide')
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // keep badge/progress in sync when current changes via buttons
+  // Keep active slide, title mode, and speaker badge in sync with `current`
+  // (keyboard, nav buttons, and initial mount all funnel through here).
   useEffect(() => {
-    const slides = getSlides()
-    if (!slides.length) return
-    slides.forEach((slide, idx) => slide.classList.toggle('active', idx === current))
-    rootRef.current?.classList.toggle('is-title-slide', current === 0)
-    const active = slides[current]
-    const part = active?.getAttribute('data-part') || 'intro'
-    const speaker = active?.getAttribute('data-speaker') || 'GeoGuess Presentation'
-    const meta = PART_META[part] || PART_META.intro
-    const badge = document.getElementById('speakerBadge')
-    const badgeText = document.getElementById('badgeText')
-    const badgeIcon = document.getElementById('badgeIcon')
-    if (badge) badge.className = `member-badge ${meta.cls}`
-    if (badgeIcon) badgeIcon.textContent = meta.icon
-    if (badgeText) badgeText.textContent = speaker
+    syncSlideDom(current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current])
 
   const toggleFullscreen = () => {
@@ -159,7 +143,7 @@ export function PresentationDeck() {
       <header className="deck-header">
         <div className="deck-brand">
           <span className="brand-icon">🌍</span>
-          <span>GeoGuess Globe <span style={{color:"var(--muted)", fontWeight:600}}>?</span> WebGL Project</span>
+          <span>GeoGuess Globe <span style={{color:"var(--muted)", fontWeight:600}}>·</span> WebGL Project</span>
         </div>
 
         <div id="speakerBadge" className="member-badge part-intro">

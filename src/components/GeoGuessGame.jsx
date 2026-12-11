@@ -38,6 +38,35 @@ import {
 } from '@/game/duelBots'
 import { getAvatarById } from '@/lib/data/avatars'
 
+// localStorage can throw (blocked storage, quota, private mode); never let
+// a storage failure break login/theme/texture click flows.
+const safeStorage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      // storage unavailable: settings simply won't persist
+    }
+  },
+  remove(key) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // ignore
+    }
+  },
+}
+
+const VALID_THEMES = ['light', 'dark']
+const VALID_TEXTURES = ['day', 'marble', 'atlas', 'night', 'dark']
+
 export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = false }) {
   const [deck, setDeck] = useState(() => buildDeck())
   const [roundIndex, setRoundIndex] = useState(0)
@@ -57,6 +86,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const [token, setToken] = useState(null)
   const [activeModal, setActiveModal] = useState(null)
   const [scoreSaved, setScoreSaved] = useState(false)
+  const [scoreSaveFailed, setScoreSaveFailed] = useState(false)
+  const scoreSubmitInFlightRef = useRef(false)
 
   // Appearance & Texture Settings
   const [theme, setTheme] = useState('light')
@@ -91,6 +122,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const inviteHandledRef = useRef(false)
   const duelRevealHandledRef = useRef(false)
   const friendGuessSubmittedRef = useRef(false)
+  const p1LockedInRef = useRef(false)
 
   const stageRef = useRef(null)
   const confirmRef = useRef(null)
@@ -107,10 +139,19 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setIsTouch(window.matchMedia?.('(pointer: coarse)').matches ?? false)
   }, [])
 
+  // Mirror lock-in state into a ref so engine callbacks (stable, mount-once)
+  // can ignore pin moves after a duel guess is locked.
+  useEffect(() => {
+    p1LockedInRef.current = p1LockedIn
+    if (p1LockedIn) engineRef.current?.setInteractive(false)
+  }, [p1LockedIn])
+
   // Restore settings and theme from localStorage
   useEffect(() => {
-    const savedTheme = localStorage.getItem('geoguess_theme') || 'light'
-    const savedTexture = localStorage.getItem('geoguess_globe_texture') || 'day'
+    const savedThemeRaw = safeStorage.get('geoguess_theme')
+    const savedTheme = VALID_THEMES.includes(savedThemeRaw) ? savedThemeRaw : 'light'
+    const savedTextureRaw = safeStorage.get('geoguess_globe_texture')
+    const savedTexture = VALID_TEXTURES.includes(savedTextureRaw) ? savedTextureRaw : 'day'
     setTheme(savedTheme)
     setGlobeTexture(savedTexture)
     document.documentElement.setAttribute('data-theme', savedTheme)
@@ -118,48 +159,58 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
 
   // Restore authenticated session from localStorage
   useEffect(() => {
-    const savedToken = localStorage.getItem('guess_geo_token')
-    if (savedToken) {
-      setToken(savedToken)
-      fetch('/api/auth/me', {
-        headers: { Authorization: `Bearer ${savedToken}` },
+    const savedToken = safeStorage.get('guess_geo_token')
+    if (!savedToken) return undefined
+
+    let cancelled = false
+    setToken(savedToken)
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${savedToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return
+        if (data?.user) {
+          setUser(data.user)
+        } else {
+          // Only clear the token this effect restored; a manual login in
+          // the meantime would have replaced it with a newer one.
+          safeStorage.remove('guess_geo_token')
+          setToken((current) => (current === savedToken ? null : current))
+        }
       })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data?.user) {
-            setUser(data.user)
-          } else {
-            localStorage.removeItem('guess_geo_token')
-            setToken(null)
-          }
-        })
-        .catch(() => { })
+      .catch(() => { })
+
+    return () => {
+      cancelled = true
     }
   }, [])
 
   const handleAuthSuccess = (newUser, newToken) => {
     setUser(newUser)
     setToken(newToken)
-    localStorage.setItem('guess_geo_token', newToken)
+    safeStorage.set('guess_geo_token', newToken)
     sound.fanfare?.()
   }
 
   const handleLogout = () => {
     setUser(null)
     setToken(null)
-    localStorage.removeItem('guess_geo_token')
+    safeStorage.remove('guess_geo_token')
   }
 
   const handleThemeChange = (newTheme) => {
+    if (!VALID_THEMES.includes(newTheme)) return
     setTheme(newTheme)
-    localStorage.setItem('geoguess_theme', newTheme)
+    safeStorage.set('geoguess_theme', newTheme)
     document.documentElement.setAttribute('data-theme', newTheme)
     sound.click?.()
   }
 
   const handleGlobeTextureChange = (newTexture) => {
+    if (!VALID_TEXTURES.includes(newTexture)) return
     setGlobeTexture(newTexture)
-    localStorage.setItem('geoguess_globe_texture', newTexture)
+    safeStorage.set('geoguess_globe_texture', newTexture)
     engineRef.current?.setTexture(newTexture)
     sound.click?.()
   }
@@ -170,10 +221,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   useEffect(() => {
     if (!stageRef.current) return undefined
 
-    const initialTexture =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('geoguess_globe_texture') || 'day'
-        : 'day'
+    const savedTexture = typeof window !== 'undefined' ? safeStorage.get('geoguess_globe_texture') : null
+    const initialTexture = VALID_TEXTURES.includes(savedTexture) ? savedTexture : 'day'
 
     const engine = new GlobeEngine(stageRef.current, {
       initialTexture,
@@ -187,6 +236,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     return () => {
       engine.dispose()
       engineRef.current = null
+      sound.stopReactions?.()
     }
   }, [])
 
@@ -194,6 +244,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   //  GAME FLOW
   // ------------------------------------------------------------------
   const handlePick = useCallback(({ lat, lon }) => {
+    // Once a duel guess is locked in, the pin (and submitted guess) is frozen.
+    if (p1LockedInRef.current) return
     engineRef.current?.setGuess(lat, lon)
     setGuess({ lat, lon })
     sound.pin()
@@ -218,7 +270,15 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       }
       setIsDuelMatchOver(outcome.matchOver)
       if (outcome.matchOver) {
-        setDuelWinner(outcome.matchWinner === 'p1' ? 'p1' : outcome.matchWinner === 'p2' ? 'p2' : (p1Hp > p2Hp ? 'p1' : 'p2'))
+        setDuelWinner(
+          outcome.matchWinner === 'p1' || outcome.matchWinner === 'p2'
+            ? outcome.matchWinner
+            : p1Hp > p2Hp
+              ? 'p1'
+              : p2Hp > p1Hp
+                ? 'p2'
+                : 'tie'
+        )
       }
     } else {
       if (outcome.winner === 'p1') {
@@ -236,7 +296,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       const matchOver = nextP1Hp <= 0 || nextP2Hp <= 0 || duelRound >= 5
       setIsDuelMatchOver(matchOver)
       if (matchOver) {
-        setDuelWinner(nextP1Hp > nextP2Hp ? 'p1' : 'p2')
+        setDuelWinner(nextP1Hp > nextP2Hp ? 'p1' : nextP2Hp > nextP1Hp ? 'p2' : 'tie')
       }
     }
 
@@ -272,16 +332,20 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     button.style.visibility = 'visible'
   }, [])
 
-  callbacksRef.current = {
-    onPick: handlePick,
-    onRevealComplete: handleRevealComplete,
-    onFlagScreen: handleFlagScreen,
-  }
+  // Commit the latest callbacks after render (never during render, where a
+  // discarded concurrent render could leak stale closures into the engine).
+  useEffect(() => {
+    callbacksRef.current = {
+      onPick: handlePick,
+      onRevealComplete: handleRevealComplete,
+      onFlagScreen: handleFlagScreen,
+    }
+  }, [handlePick, handleRevealComplete, handleFlagScreen])
 
   // ------------------------------------------------------------------
   //  1V1 DUEL MECHANICS
   // ------------------------------------------------------------------
-  const handleStartDuel = useCallback(({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
+  const handleStartDuel = useCallback(async ({ bot, roomCode, opponentType, isHost, opponentName, opponentAvatar }) => {
     let chosenBot = bot || DUEL_BOTS[1]
     let freshDeck = buildDeckFromSeed(String(Date.now() + Math.random()), 5)
     let nextRoomCode = ''
@@ -334,16 +398,23 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     duelOutcomeRef.current = null
 
     if (nextRoomCode) {
-      fetch(`/api/duels/${encodeURIComponent(nextRoomCode)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'init_game',
-          role: nextIsHost ? 'host' : 'guest',
-          name: 'Explorer',
-          avatar: 'felix',
-        }),
-      }).catch(() => {})
+      // Await init_game BEFORE entering duel_guessing so the poll loop can
+      // never observe (and replay) the previous match's terminal result.
+      // If it fails, the poll's round-adoption logic resyncs from the server.
+      try {
+        await fetch(`/api/duels/${encodeURIComponent(nextRoomCode)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'init_game',
+            role: nextIsHost ? 'host' : 'guest',
+            name: 'Explorer',
+            avatar: 'felix',
+          }),
+        })
+      } catch {
+        // fall through: poll adoption handles recovery
+      }
     }
 
     sound.unlock()
@@ -421,7 +492,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           role: duelIsHost ? 'host' : 'guest',
           round: duelRound,
           guess: guessToSubmit ? { lat: guessToSubmit.lat, lon: guessToSubmit.lon } : null,
-          location: { lat: location.lat, lon: location.lon },
+          // The server derives the true location itself; never send it.
         }),
       })
       return res.ok
@@ -431,8 +502,10 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   }, [duelRoomCode, duelIsHost, duelRound, location])
 
   const handleConfirmDuel = useCallback(() => {
-    if (!guess || phase !== 'duel_guessing') return
+    if (!guess || phase !== 'duel_guessing' || p1LockedInRef.current) return
+    p1LockedInRef.current = true
     setP1LockedIn(true)
+    engineRef.current?.setInteractive(false)
     sound.confirm()
 
     if (duelRoomCode) {
@@ -503,6 +576,16 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     if (botTimerRef.current) clearTimeout(botTimerRef.current)
     if (duelPollRef.current) clearInterval(duelPollRef.current)
     engineRef.current?.clearMarkers()
+    sound.stopReactions?.()
+    // Tell the room we left so the opponent/poll state does not stay "ready"
+    if (duelRoomCode) {
+      fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'unready', role: duelIsHost ? 'host' : 'guest' }),
+        keepalive: true,
+      }).catch(() => { })
+    }
     setGameMode('solo')
     setDuelRoomCode('')
     setDuelIsHost(true)
@@ -522,12 +605,13 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setResults([])
     setTotalScore(0)
     setScoreSaved(false)
+    setScoreSaveFailed(false)
     duelRevealHandledRef.current = false
     friendGuessSubmittedRef.current = false
     duelOutcomeRef.current = null
     setDeck(buildDeck())
     setPhase('intro')
-  }, [])
+  }, [duelRoomCode, duelIsHost])
 
   // Duel Guessing countdown and simulated bot thinking
   useEffect(() => {
@@ -553,15 +637,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     }
 
     duelTimerRef.current = setInterval(() => {
-      setDuelTimeLeft((prev) => {
-        if (prev <= 1) {
-          return 0
-        }
-        if (prev <= 5) {
-          sound.countdownTick?.()
-        }
-        return prev - 1
-      })
+      setDuelTimeLeft((prev) => Math.max(0, prev - 1))
     }, 1000)
 
     return () => {
@@ -569,6 +645,13 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       if (botTimerRef.current) clearTimeout(botTimerRef.current)
     }
   }, [gameMode, phase, duelRound, duelBot, location, duelRoomCode])
+
+  // Countdown tick sounds live in an effect (state updaters must stay pure)
+  useEffect(() => {
+    if (gameMode === 'duel' && phase === 'duel_guessing' && duelTimeLeft > 0 && duelTimeLeft <= 5) {
+      sound.countdownTick?.()
+    }
+  }, [duelTimeLeft, gameMode, phase])
 
   // Reveal duel round when both players lock in or timer hits 0
   useEffect(() => {
@@ -611,6 +694,22 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       if (typeof oppHp === 'number') setP2Hp(oppHp)
 
       if (phase === 'duel_guessing') {
+        // Adopt the server's round after a reload/rejoin/desync: guesses are
+        // only accepted for the current server round, so a stale local round
+        // would soft-lock the duel. The deck is seed-derived, so indexes align.
+        if (gs.phase === 'guessing' && typeof gs.round === 'number' && gs.round !== duelRound) {
+          setDuelRound(gs.round)
+          setRoundIndex(Math.max(0, Math.min(deck.length - 1, gs.round - 1)))
+          setGuess(null)
+          setP1LockedIn(false)
+          setP2LockedIn(false)
+          friendGuessSubmittedRef.current = false
+          duelRevealHandledRef.current = false
+          setPhotoState('loading')
+          engineRef.current?.startRound()
+          return
+        }
+
         if (oppGuess) setP2LockedIn(true)
         if (myGuess) setP1LockedIn(true)
 
@@ -621,7 +720,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           })
         }
 
-        if ((gs.phase === 'revealing' || gs.phase === 'match_over') && gs.roundResult && !duelRevealHandledRef.current) {
+        if ((gs.phase === 'revealing' || gs.phase === 'match_over') && gs.roundResult && gs.round === duelRound && !duelRevealHandledRef.current) {
           duelRevealHandledRef.current = true
           if (duelTimerRef.current) clearInterval(duelTimerRef.current)
           if (botTimerRef.current) clearTimeout(botTimerRef.current)
@@ -764,6 +863,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setPhotoCollapsed(false)
     setPhotoState('loading')
     setScoreSaved(false)
+    setScoreSaveFailed(false)
     setPhase('guessing')
     engineRef.current?.startRound()
   }
@@ -789,15 +889,14 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     sound.arc(0.55, 1.5)
   }, [guess, phase, location])
 
-  const handleNext = useCallback(() => {
-    sound.click()
-
-    if (roundIndex >= deck.length - 1) {
-      setPhase('final')
-      sound.fanfare()
-
-      // Automatically post final score to backend API
-      fetch('/api/scores', {
+  // Post the final score once (guarded against double-submit); failures are
+  // surfaced on the final screen with a retry instead of being swallowed.
+  const submitFinalScore = useCallback(async () => {
+    if (scoreSubmitInFlightRef.current || scoreSaved) return
+    scoreSubmitInFlightRef.current = true
+    setScoreSaveFailed(false)
+    try {
+      const res = await fetch('/api/scores', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -812,11 +911,22 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           playerAvatar: user?.avatar || 'felix',
         }),
       })
-        .then((res) => {
-          if (res.ok) setScoreSaved(true)
-        })
-        .catch(() => { })
+      if (!res.ok) throw new Error(`Score save failed (${res.status})`)
+      setScoreSaved(true)
+    } catch {
+      setScoreSaveFailed(true)
+    } finally {
+      scoreSubmitInFlightRef.current = false
+    }
+  }, [token, totalScore, deck.length, results, user, scoreSaved])
 
+  const handleNext = useCallback(() => {
+    sound.click()
+
+    if (roundIndex >= deck.length - 1) {
+      setPhase('final')
+      sound.fanfare()
+      submitFinalScore()
       return
     }
 
@@ -829,7 +939,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setPhase('guessing')
     engineRef.current?.startRound()
     sound.roundStart()
-  }, [roundIndex, deck.length, token, totalScore, results, user])
+  }, [roundIndex, deck.length, submitFinalScore])
 
   const handleRestart = useCallback(() => {
     const nextDeck = buildDeck(deck.map((item) => item.id))
@@ -845,6 +955,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     setLightboxOpen(false)
     setPhase('guessing')
     setScoreSaved(false)
+    setScoreSaveFailed(false)
     pendingTierRef.current = null
 
     engineRef.current?.startRound()
@@ -867,7 +978,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   useEffect(() => {
     const onKeyDown = (event) => {
       const tag = event.target?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return
 
       if (event.key === 'Escape') {
         if (activeModal) {
@@ -878,6 +989,10 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         return
       }
 
+      // Never fire gameplay shortcuts behind an open modal/lightbox
+      // (Enter on a focused modal button must only activate that button).
+      if (activeModal || lightboxOpen) return
+
       if (event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey && !event.altKey) {
         toggleMute()
         return
@@ -887,11 +1002,16 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         event.preventDefault()
         handleConfirm()
       }
+
+      if (event.key === 'Enter' && phase === 'duel_guessing' && guess && !p1LockedIn) {
+        event.preventDefault()
+        handleConfirmDuel()
+      }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [phase, guess, handleConfirm, toggleMute, activeModal])
+  }, [phase, guess, handleConfirm, handleConfirmDuel, toggleMute, activeModal, lightboxOpen, p1LockedIn])
 
   // Small pulse when total score updates
   useEffect(() => {
@@ -919,7 +1039,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
       ? 'Revealing the answer. Watch the route on the globe.'
       : phase === 'result'
         ? 'Round complete. Continue when you are ready.'
-        : guess
+        : gameMode === 'duel' && p1LockedIn
+          ? 'Guess locked in. Waiting for your opponent…'
+          : guess
           ? isTouch
             ? 'Pin placed. Tap confirm, or tap elsewhere to move it.'
             : 'Pin placed. Adjust it, or confirm with Enter.'
@@ -929,9 +1051,48 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
 
   const userAvatar = user ? getAvatarById(user.avatar) : null
 
+  // Keyboard pin placement: focus the globe, move with arrow keys
+  // (Shift = larger steps), then Enter confirms as usual.
+  const handleStageKeyDown = (event) => {
+    const inGuessing = phase === 'guessing' || phase === 'duel_guessing'
+    if (!inGuessing || (phase === 'duel_guessing' && p1LockedIn)) return
+
+    const step = event.shiftKey ? 10 : 2
+    const current = guess || { lat: 20, lon: 0 }
+    let { lat, lon } = current
+    switch (event.key) {
+      case 'ArrowUp':
+        lat = Math.min(90, lat + step)
+        break
+      case 'ArrowDown':
+        lat = Math.max(-90, lat - step)
+        break
+      case 'ArrowLeft':
+        lon = lon - step < -180 ? lon - step + 360 : lon - step
+        break
+      case 'ArrowRight':
+        lon = lon + step > 180 ? lon + step - 360 : lon + step
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    handlePick({ lat, lon })
+  }
+
   return (
     <div className="app">
-      <div className="stage" ref={stageRef} />
+      <div
+        className="stage"
+        ref={stageRef}
+        tabIndex={0}
+        role="application"
+        aria-label="Interactive globe. Click or tap to drop your pin, or focus here and use the arrow keys to place it. Press Enter to confirm."
+        onKeyDown={handleStageKeyDown}
+      />
+      <span className="sr-only" aria-live="polite">
+        {guess ? `Pin placed at latitude ${guess.lat.toFixed(1)}, longitude ${guess.lon.toFixed(1)}.` : ''}
+      </span>
 
       {phase !== 'intro' && gameMode === 'solo' && (
         <header className="topbar">
@@ -1175,6 +1336,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         <DuelGameOverModal
           isOpen={true}
           isWinner={duelWinner === 'p1'}
+          isTie={duelWinner === 'tie'}
           p1={{
             name: user?.name || 'You',
             avatar: user?.avatar || 'felix',
@@ -1208,6 +1370,8 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
           maxTotal={MAX_TOTAL}
           onRestart={handleRestart}
           scoreSaved={scoreSaved}
+          scoreSaveFailed={scoreSaveFailed}
+          onRetrySaveScore={submitFinalScore}
           user={user}
           onOpenLeaderboard={() => setActiveModal('leaderboard')}
         />

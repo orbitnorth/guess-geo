@@ -28,6 +28,8 @@ export function FinalScreen({
   maxTotal,
   onRestart,
   scoreSaved,
+  scoreSaveFailed = false,
+  onRetrySaveScore,
   user,
   onOpenLeaderboard,
 }) {
@@ -56,6 +58,7 @@ export function FinalScreen({
       <Modal
         isOpen={true}
         onClose={onRestart}
+        closable={false}
         badge="Session Complete"
         badgeVariant="green"
         title={ratingFor(ratio)}
@@ -114,6 +117,15 @@ export function FinalScreen({
             <div className="score-saved-badge">
               <Icon name="check" size={13} strokeWidth={3} />
               <span>Score recorded to {user.name}&apos;s profile</span>
+            </div>
+          )}
+
+          {scoreSaveFailed && onRetrySaveScore && (
+            <div className="score-save-failed" role="alert">
+              <span>Could not save your score.</span>
+              <button type="button" className="btn btn-ghost" onClick={onRetrySaveScore}>
+                <span>Retry</span>
+              </button>
             </div>
           )}
 

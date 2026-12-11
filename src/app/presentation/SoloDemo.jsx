@@ -1,12 +1,17 @@
 ﻿'use client'
 import { useEffect, useRef, useState } from 'react'
 import locations from '@/data/locations.json'
-import { latLonToVector3 } from '@/game/geo'
+import { latLonToVector3, distanceKm } from '@/game/geo'
+import { scoreForDistance } from '@/data/locations'
 
 const ANSWER = locations.find((l) => l.id === 'eiffel') || locations[0]
 const GUESS = { lat: 40.7128, lon: -74.006 } // New York (far, shows distance arc)
 const MID_VIEW = { lat: 45, lon: -35 }
-const STEPS = ['observe', 'rotate', 'place', 'confirm', 'reveal']
+
+// Shown in the demo score pop-up: computed with the game's real formulas
+// so the slide can never contradict the scoring slides.
+const DEMO_DISTANCE_KM = distanceKm(GUESS.lat, GUESS.lon, ANSWER.lat, ANSWER.lon)
+const DEMO_POINTS = scoreForDistance(DEMO_DISTANCE_KM)
 
 export function SoloDemo() {
   const mountRef = useRef(null)
@@ -23,7 +28,7 @@ export function SoloDemo() {
       if (!mount) return
       const { GlobeEngine } = await import('@/game/GlobeEngine')
       if (cancelled || !mount.isConnected) return
-      if (globeRef.current) { try { globeRef.current.dispose() } catch {} }
+      if (globeRef.current) { try { globeRef.current.dispose() } catch (err) { console.warn('[SoloDemo] globe step failed:', err) } }
 
       const globe = new GlobeEngine(mount, { initialTexture: 'day' })
       globeRef.current = globe
@@ -36,24 +41,30 @@ export function SoloDemo() {
 
       const loop = () => {
         if (cancelled) return
+        // Don't advance the demo while its slide is hidden (display:none);
+        // retry shortly so the cycle starts fresh when the slide appears.
+        if (!mount.isConnected || mount.offsetParent === null) {
+          later(loop, 1000)
+          return
+        }
         timers.length = 0
         setStep(0)
         try {
           globe.startRound()
           // start from a neutral view
           globe.flyTo(latLonToVector3(20, 0, 13.5), 0.8)
-        } catch {}
+        } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
 
         later(() => {
           if (cancelled) return
           setStep(1)
-          try { globe.flyTo(latLonToVector3(GUESS.lat, GUESS.lon, 11.8), 1.1) } catch {}
+          try { globe.flyTo(latLonToVector3(GUESS.lat, GUESS.lon, 11.8), 1.1) } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
         }, 1200)
 
         later(() => {
           if (cancelled) return
           setStep(2)
-          try { globe.setGuess(GUESS.lat, GUESS.lon) } catch {}
+          try { globe.setGuess(GUESS.lat, GUESS.lon) } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
         }, 2500)
 
         later(() => {
@@ -64,12 +75,12 @@ export function SoloDemo() {
         later(() => {
           if (cancelled) return
           setStep(4)
-          try { globe.reveal(ANSWER) } catch {}
+          try { globe.reveal(ANSWER) } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
         }, 4200)
 
         later(() => {
           if (cancelled) return
-          try { globe.flyTo(latLonToVector3(MID_VIEW.lat, MID_VIEW.lon, 18.5), 1.4) } catch {}
+          try { globe.flyTo(latLonToVector3(MID_VIEW.lat, MID_VIEW.lon, 18.5), 1.4) } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
         }, 6200)
 
         later(() => {
@@ -81,11 +92,11 @@ export function SoloDemo() {
       loop()
     }
 
-    run().catch(() => {})
+    run().catch((err) => console.warn('[SoloDemo] failed to start demo globe:', err))
     return () => {
       cancelled = true
       timers.forEach(clearTimeout)
-      try { globeRef.current?.dispose?.() } catch {}
+      try { globeRef.current?.dispose?.() } catch (err) { console.warn('[SoloDemo] globe step failed:', err) }
       globeRef.current = null
     }
   }, [])
@@ -106,7 +117,7 @@ export function SoloDemo() {
           <span className="demo-pill muted">Round 2 / 5</span>
         </div>
         <div className="demo-real-photo-wrap">
-          <img src={ANSWER.img} alt={ANSWER.name} className="demo-real-photo" />
+          <img src={ANSWER.img} alt="Mystery location photo — can you place it?" className="demo-real-photo" />
           <div className="demo-real-photo-overlay">
             <span>Where is this place?</span>
           </div>
@@ -124,8 +135,8 @@ export function SoloDemo() {
           {step === 3 && <div className="demo-confirm-pop">Guess locked in</div>}
           {step === 4 && (
             <div className="demo-score-pop">
-              <strong>1,247 pts</strong>
-              <span>5,837 km away</span>
+              <strong>{DEMO_POINTS.toLocaleString()} pts</strong>
+              <span>{Math.round(DEMO_DISTANCE_KM).toLocaleString()} km away</span>
             </div>
           )}
         </div>

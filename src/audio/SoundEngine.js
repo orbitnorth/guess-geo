@@ -32,6 +32,7 @@ class SoundEngine {
     this.reverbSend = null
     this.noiseBuffer = null
     this.currentHowl = null
+    this.reactionTimer = null
     this.lastReactionId = null
 
     this.muted = false
@@ -347,11 +348,31 @@ class SoundEngine {
   playReaction(category = 'okay') {
     const reaction = this.getRandomReaction(category)
     if (!this.muted && reaction?.audio) {
-      setTimeout(() => {
+      if (this.reactionTimer) clearTimeout(this.reactionTimer)
+      this.reactionTimer = setTimeout(() => {
+        this.reactionTimer = null
         if (!this.muted) this.playAudioClip(reaction.audio, category)
       }, 320)
     }
     return reaction
+  }
+
+  // Cancel a pending reaction and unload the current clip (call on duel
+  // leave / game unmount so audio never bleeds into the next screen).
+  stopReactions() {
+    if (this.reactionTimer) {
+      clearTimeout(this.reactionTimer)
+      this.reactionTimer = null
+    }
+    if (this.currentHowl) {
+      try {
+        this.currentHowl.stop()
+        this.currentHowl.unload()
+      } catch {
+        // ignore disposal errors
+      }
+      this.currentHowl = null
+    }
   }
 
   playAudioClip(url, category = 'okay') {
@@ -379,6 +400,12 @@ class SoundEngine {
         preload: true,
       })
       this.currentHowl = howl
+      howl.on('end', () => {
+        if (this.currentHowl === howl) {
+          howl.unload()
+          this.currentHowl = null
+        }
+      })
       howl.play()
     } catch {
       // ignore playback errors

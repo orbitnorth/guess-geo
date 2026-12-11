@@ -42,7 +42,7 @@ export function TextureRevealDemo() {
 
     const loader = new THREE.TextureLoader()
     loader.load('/textures/earth-day.jpg', (tex) => {
-      if (dead) return
+      if (dead) { tex.dispose(); return }
       tex.colorSpace = THREE.SRGBColorSpace
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy?.() || 1
       texMat.map = tex
@@ -51,9 +51,14 @@ export function TextureRevealDemo() {
 
     const start = performance.now()
     const cycle = 7000
+    let prevNow = null
+    let lastW = 0
+    let lastH = 0
     const animate = (now) => {
       if (dead) return
-      if (mount.offsetParent === null) { frameId = requestAnimationFrame(animate); return }
+      if (mount.offsetParent === null) { prevNow = null; frameId = requestAnimationFrame(animate); return }
+      const deltaSec = prevNow === null ? 0 : Math.min(0.1, (now - prevNow) / 1000)
+      prevNow = now
       const t = ((now - start) % cycle) / cycle
       let prog = 0
       let label = 'Solid color'
@@ -62,13 +67,19 @@ export function TextureRevealDemo() {
       else { prog = 1; label = 'Textured globe' }
       texMat.opacity = prog
       setPhase((prev) => (prev === label ? prev : label))
-      solid.rotation.y += 0.005
-      textured.rotation.y += 0.005
+      solid.rotation.y += 0.3 * deltaSec
+      textured.rotation.y += 0.3 * deltaSec
       solid.rotation.x = 0.18
       textured.rotation.x = 0.18
-      renderer.setSize(w(), h(), false)
-      camera.aspect = w() / h()
-      camera.updateProjectionMatrix()
+      const cw = w()
+      const ch = h()
+      if (cw !== lastW || ch !== lastH) {
+        lastW = cw
+        lastH = ch
+        renderer.setSize(cw, ch, false)
+        camera.aspect = cw / ch
+        camera.updateProjectionMatrix()
+      }
       renderer.render(scene, camera)
       frameId = requestAnimationFrame(animate)
     }
@@ -81,12 +92,13 @@ export function TextureRevealDemo() {
       dead = true
       cancelAnimationFrame(frameId)
       window.removeEventListener('resize', onResize)
-      try { mount.removeChild(renderer.domElement) } catch {}
+      try { mount.removeChild(renderer.domElement) } catch (err) { console.warn('[TextureRevealDemo] canvas detach failed:', err) }
       geometry.dispose()
       solidMat.dispose()
       texMat.dispose()
       if (texMat.map) texMat.map.dispose()
       renderer.dispose()
+      renderer.forceContextLoss?.()
     }
   }, [])
 
@@ -138,7 +150,14 @@ export function LightingDemo() {
     scene.add(rim)
 
     const markerGeo = new THREE.SphereGeometry(0.08, 16, 16)
-    const mk = (color) => { const m = new THREE.Mesh(markerGeo, new THREE.MeshBasicMaterial({ color })); scene.add(m); return m }
+    const markerMats = []
+    const mk = (color) => {
+      const markerMat = new THREE.MeshBasicMaterial({ color })
+      markerMats.push(markerMat)
+      const m = new THREE.Mesh(markerGeo, markerMat)
+      scene.add(m)
+      return m
+    }
     const keyM = mk(0xffcc66); const fillM = mk(0x7fd3ff); const rimM = mk(0xb99cff)
     keyM.position.copy(key.position).multiplyScalar(0.42)
     fillM.position.copy(fill.position).multiplyScalar(0.42)
@@ -148,14 +167,19 @@ export function LightingDemo() {
     const mat = new THREE.MeshStandardMaterial({ color: '#d8eef8', roughness: 0.75, metalness: 0.05 })
     const globe = new THREE.Mesh(new THREE.SphereGeometry(1.2, 64, 64), mat)
     scene.add(globe)
-    loader.load('/textures/earth-day.jpg', (tex) => { if (dead) return; tex.colorSpace = THREE.SRGBColorSpace; mat.map = tex; mat.color.set('#ffffff'); mat.needsUpdate = true })
+    loader.load('/textures/earth-day.jpg', (tex) => { if (dead) { tex.dispose(); return } tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy?.() || 1; mat.map = tex; mat.color.set('#ffffff'); mat.needsUpdate = true })
     // no normal map file in public/textures; keep default shading
 
     const start = performance.now()
     const cycle = 6400
+    let prevNow = null
+    let lastW = 0
+    let lastH = 0
     const animate = (now) => {
       if (dead) return
-      if (mount.offsetParent === null) { frameId = requestAnimationFrame(animate); return }
+      if (mount.offsetParent === null) { prevNow = null; frameId = requestAnimationFrame(animate); return }
+      const deltaSec = prevNow === null ? 0 : Math.min(0.1, (now - prevNow) / 1000)
+      prevNow = now
       const t = ((now - start) % cycle) / cycle
       let label = 'Key light only'
       if (t < 0.25) { key.intensity = 2.2; fill.intensity = 0; rim.intensity = 0; label = 'Key light only' }
@@ -166,11 +190,17 @@ export function LightingDemo() {
       fillM.visible = fill.intensity > 0.05
       rimM.visible = rim.intensity > 0.05
       setMode((prev) => (prev === label ? prev : label))
-      globe.rotation.y += 0.004
+      globe.rotation.y += 0.24 * deltaSec
       globe.rotation.x = 0.18
-      renderer.setSize(w(), h(), false)
-      camera.aspect = w() / h()
-      camera.updateProjectionMatrix()
+      const cw = w()
+      const ch = h()
+      if (cw !== lastW || ch !== lastH) {
+        lastW = cw
+        lastH = ch
+        renderer.setSize(cw, ch, false)
+        camera.aspect = cw / ch
+        camera.updateProjectionMatrix()
+      }
       renderer.render(scene, camera)
       frameId = requestAnimationFrame(animate)
     }
@@ -182,8 +212,14 @@ export function LightingDemo() {
       dead = true
       cancelAnimationFrame(frameId)
       window.removeEventListener('resize', onResize)
-      try { mount.removeChild(renderer.domElement) } catch {}
-      globe.geometry.dispose(); markerGeo.dispose(); mat.dispose(); renderer.dispose()
+      try { mount.removeChild(renderer.domElement) } catch (err) { console.warn('[LightingDemo] canvas detach failed:', err) }
+      globe.geometry.dispose()
+      markerGeo.dispose()
+      markerMats.forEach((m) => m.dispose())
+      mat.dispose()
+      if (mat.map) mat.map.dispose()
+      renderer.dispose()
+      renderer.forceContextLoss?.()
     }
   }, [])
 

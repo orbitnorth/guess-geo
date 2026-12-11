@@ -17,6 +17,7 @@ const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
 export function DuelGameOverModal({
   isOpen,
   isWinner,
+  isTie = false,
   p1 = {},
   p2 = {},
   roundsPlayed = 1,
@@ -25,6 +26,7 @@ export function DuelGameOverModal({
 }) {
   const p1Avatar = getAvatarById(p1.avatar)
   const p2Avatar = getAvatarById(p2.avatar)
+  const endedByHp = (p1.hp ?? 1) <= 0 || (p2.hp ?? 1) <= 0
 
   return (
     <>
@@ -55,11 +57,15 @@ export function DuelGameOverModal({
           </>
         }
         badgeVariant={isWinner ? 'yellow' : 'coral'}
-        title={isWinner ? 'DUEL VICTORY!' : 'DUEL DEFEAT'}
+        title={isTie ? 'DUEL DRAW' : isWinner ? 'DUEL VICTORY!' : 'DUEL DEFEAT'}
         subtitle={
-          isWinner
-            ? `Outstanding navigation! You conquered the duel in ${roundsPlayed} rounds.`
-            : `Close battle! Opponent depleted your HP in ${roundsPlayed} rounds.`
+          isTie
+            ? `Dead even after ${roundsPlayed} rounds — same HP, same glory.`
+            : isWinner
+              ? `Outstanding navigation! You conquered the duel in ${roundsPlayed} rounds.`
+              : endedByHp
+                ? `Close battle! Opponent depleted your HP in ${roundsPlayed} rounds.`
+                : `Close battle! Your opponent finished with more HP after ${roundsPlayed} rounds.`
         }
         maxWidth={480}
         className="duel-gameover-modal"

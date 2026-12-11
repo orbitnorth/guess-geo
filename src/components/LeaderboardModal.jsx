@@ -11,7 +11,8 @@ export function LeaderboardModal({ isOpen, onClose }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) return undefined
+    let cancelled = false
     setLoading(true)
     setError('')
 
@@ -21,14 +22,18 @@ export function LeaderboardModal({ isOpen, onClose }) {
         return res.json()
       })
       .then((data) => {
-        setLeaderboard(data.leaderboard || [])
+        if (!cancelled) setLeaderboard(data.leaderboard || [])
       })
       .catch((err) => {
-        setError(err.message)
+        if (!cancelled) setError(err.message)
       })
       .finally(() => {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       })
+
+    return () => {
+      cancelled = true
+    }
   }, [isOpen])
 
   return (

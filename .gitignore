@@ -1,6 +1,9 @@
 # Next.js
 .next/
 out/
+.vercel/
+coverage/
+*.tsbuildinfo
 
 # Dependencies
 node_modules/

@@ -28,7 +28,7 @@ export function DuelLobbyModal({
   const [copied, setCopied] = useState(false)
   const [inputCode, setInputCode] = useState(initialRoomCode)
   const [inputError, setInputError] = useState('')
-  const [hostRoomCode] = useState(() => generateRoomUuid())
+  const [hostRoomCode, setHostRoomCode] = useState(() => generateRoomUuid())
 
   // Room synchronization state
   const [roomState, setRoomState] = useState(null)
@@ -157,6 +157,12 @@ export function DuelLobbyModal({
     // Start match for this player
     sound.roundStart?.()
     onStartDuel(duelParams)
+
+    // Rotate the host code so the next lobby session gets a fresh room
+    // instead of polling the finished match's persisted ready state.
+    if (currentRole === 'host') {
+      setHostRoomCode(generateRoomUuid())
+    }
   }, [currentRole, activeCode, onStartDuel])
 
   // Keep latest room state for async countdown callbacks
@@ -182,22 +188,17 @@ export function DuelLobbyModal({
       roomState.guestReady
     )
 
-    if (bothReady && !countdownStartedRef.current && !hasStartedRef.current) {
+    // Require THIS user to have pressed ready in this session: server-side
+    // ready flags persist across matches, so without this check reopening
+    // the lobby could auto-start against an absent opponent.
+    if (bothReady && isReady && !countdownStartedRef.current && !hasStartedRef.current) {
       countdownStartedRef.current = true
       setCountdown(3)
       sound.countdownTick?.()
 
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current)
       countdownTimerRef.current = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev <= 1) {
-            clearInterval(countdownTimerRef.current)
-            countdownTimerRef.current = null
-            return 0
-          }
-          sound.countdownTick?.()
-          return prev - 1
-        })
+        setCountdown((prev) => Math.max(0, prev - 1))
       }, 1000)
     }
 
@@ -209,7 +210,18 @@ export function DuelLobbyModal({
       }
       setCountdown(null)
     }
-  }, [roomState, triggerMatchStart])
+  }, [roomState, triggerMatchStart, isReady])
+
+  // Tick sounds + interval cleanup live in effects (updaters stay pure)
+  useEffect(() => {
+    if (countdown === null) return
+    if (countdown > 0) {
+      sound.countdownTick?.()
+    } else if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current)
+      countdownTimerRef.current = null
+    }
+  }, [countdown])
 
   // Trigger match start when countdown finishes
   useEffect(() => {
@@ -217,6 +229,15 @@ export function DuelLobbyModal({
       triggerMatchStart(roomStateRef.current)
     }
   }, [countdown, triggerMatchStart])
+
+  // Closing the lobby revokes this player's ready flag server-side so a
+  // stale "both ready" state cannot greet the next lobby session.
+  const handleCloseLobby = useCallback(() => {
+    if (isReady) {
+      sendRoomAction('unready')
+    }
+    onClose?.()
+  }, [isReady, sendRoomAction, onClose])
 
   // Toggle ready status
   const handleToggleReady = async () => {
@@ -286,12 +307,16 @@ export function DuelLobbyModal({
     return `/invite/${hostRoomCode}`
   }
 
-  const handleCopy = () => {
-    if (typeof window !== 'undefined') {
-      const url = getInviteUrl()
-      navigator.clipboard?.writeText(url)
+  const handleCopy = async () => {
+    if (typeof window === 'undefined') return
+    try {
+      await navigator.clipboard.writeText(getInviteUrl())
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard unavailable/denied: do not claim success. The read-only
+      // invite input remains visible for manual copying.
+      setCopied(false)
     }
   }
 
@@ -333,7 +358,7 @@ export function DuelLobbyModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleCloseLobby}
       badge={
         <>
           <Icon name="swords" size={13} strokeWidth={2.4} />

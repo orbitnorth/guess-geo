@@ -14,7 +14,7 @@ export function SlidesContent() {
         <div className="hero-globe-canvas" data-globe-mount="true" aria-label="3D globe preview"></div>
       </div>
       <div className="hero-copy hero-copy-front">
-        <div className="hero-overline">WebGL ? Three.js ? Academic Project</div>
+        <div className="hero-overline">WebGL · Three.js · Academic Project</div>
         <h1 className="hero-main-title">GeoGuess <span className="hero-title-gradient">Globe 3D</span></h1>
         <p className="hero-sub-text">
           An interactive 3D geography game where players explore satellite photos, place a guess on the globe, and score by proximity.
@@ -25,19 +25,19 @@ export function SlidesContent() {
         <div className="team-card m1">
           <span className="member-title">Mallahi Mohammed</span>
           <span className="member-role-title">Game Logic & Modes</span>
-          <p className="member-desc">5-Round Solo Loop ? 1v1 Arena Rules ? Persistence</p>
+          <p className="member-desc">5-Round Solo Loop · 1v1 Arena Rules · Persistence</p>
         </div>
 
         <div className="team-card m2">
           <span className="member-title">Sayerh Abdelhak</span>
           <span className="member-role-title">3D Globe & WebGL</span>
-          <p className="member-desc">Three.js Core ? Multi-Textures ? GLSL Rim Lighting</p>
+          <p className="member-desc">Three.js Core · Multi-Textures · GLSL Rim Lighting</p>
         </div>
 
         <div className="team-card m3">
           <span className="member-title">Azzahidi Aymen</span>
           <span className="member-role-title">Math, Raycasting & VFX</span>
-          <p className="member-desc">Spherical Math ? Haversine Distance ? Cloth Waves</p>
+          <p className="member-desc">Spherical Math · Haversine Distance · Cloth Waves</p>
         </div>
       </div>
     </section>
@@ -117,7 +117,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: Game Logic">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Solo Game Logic</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed · Solo Game Logic</span>
         <h2 className="slide-title">How the Solo Game Works</h2>
       </div>
       <div className="slide-body">
@@ -137,11 +137,11 @@ export function SlidesContent() {
             <span className="pill">Game Rules</span>
             <h3 style={{marginTop: '10px'}}>Scoring & progression</h3>
             <ul className="feature-list">
-              <li><span className="bullet-check">?</span> <strong>5 rounds per game:</strong> Each round uses a different mystery location.</li>
-              <li><span className="bullet-check">?</span> <strong>5,000 points max / round:</strong> Total possible score is 25,000.</li>
-              <li><span className="bullet-check">?</span> <strong>Distance-based score:</strong> Haversine distance (km) determines how accurate the guess is.</li>
-              <li><span className="bullet-check">?</span> <strong>Immediate feedback:</strong> Player sees the real location, distance, and earned points after each round.</li>
-              <li><span className="bullet-check">?</span> <strong>Final summary:</strong> After round 5, the game shows total score and performance.</li>
+              <li><span className="bullet-check">✔</span> <strong>5 rounds per game:</strong> Each round uses a different mystery location.</li>
+              <li><span className="bullet-check">✔</span> <strong>5,000 points max / round:</strong> Total possible score is 25,000.</li>
+              <li><span className="bullet-check">✔</span> <strong>Distance-based score:</strong> Haversine distance (km) determines how accurate the guess is.</li>
+              <li><span className="bullet-check">✔</span> <strong>Immediate feedback:</strong> Player sees the real location, distance, and earned points after each round.</li>
+              <li><span className="bullet-check">✔</span> <strong>Final summary:</strong> After round 5, the game shows total score and performance.</li>
             </ul>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: Gameplay Demo">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Live Gameplay Demo</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed · Live Gameplay Demo</span>
         <h2 className="slide-title">Solo Round Demo: Guess, Confirm, Reveal</h2>
       </div>
       <div className="slide-body">
@@ -165,7 +165,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: 5-Round Match">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Core
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed · Core
           Gameplay</span>
         <h2 className="slide-title">5-Round Match Flow & Interactive Guessing</h2>
       </div>
@@ -196,11 +196,11 @@ export function SlidesContent() {
             <p>Score scales exponentially with distance up to <strong>5,000 points</strong> per round (25,000 max
               total):</p>
             <ul className="feature-list" style={{marginTop: '10px'}}>
-              <li><span className="bullet-check">✔</span> <strong>&lt; 25 km:</strong> 5,000 Points ? Bullseye Tier!
+              <li><span className="bullet-check">✔</span> <strong>&lt; 25 km:</strong> 4,917 – 5,000 Points — Bullseye Tier!
               </li>
-              <li><span className="bullet-check">✔</span> <strong>&lt; 250 km:</strong> 4,500 – 4,950 Points ?
+              <li><span className="bullet-check">✔</span> <strong>&lt; 250 km:</strong> 4,232 – 4,917 Points —
                 Exceptional Guess</li>
-              <li><span className="bullet-check">✔</span> <strong>&lt; 1,000 km:</strong> 3,000 – 4,200 Points ? Great
+              <li><span className="bullet-check">✔</span> <strong>&lt; 1,000 km:</strong> 2,567 – 4,232 Points — Great
                 Proximity</li>
               <li><span className="bullet-check">✔</span> <strong>&gt; 5,000 km:</strong> Steep score decay</li>
               <li><span className="bullet-check">✔</span> <strong>Performance Badges:</strong> Bronze, Silver, and Gold
@@ -216,7 +216,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: Accounts & Leaderboard">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Accounts &
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed · Accounts &
           Persistence</span>
         <h2 className="slide-title">User Accounts, Leaderboards & Data Persistence</h2>
       </div>
@@ -273,7 +273,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="1" data-speaker="Mallahi Mohammed: 1v1 Arena">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed ? Multiplayer
+        <span className="slide-speaker-tag"><span className="badge-num">Part 1</span> Mallahi Mohammed · Multiplayer
           Duels</span>
         <h2 className="slide-title">1v1 Battle Arena & Competitive Multiplayer</h2>
       </div>
@@ -289,7 +289,7 @@ export function SlidesContent() {
             <span className="stat-label">Turn Countdown Timer</span>
           </div>
           <div className="stat-box">
-            <span className="stat-val green">1.0x ? 1.5x</span>
+            <span className="stat-val green">1.0x – 1.5x</span>
             <span className="stat-label">Pressure Multiplier</span>
           </div>
           <div className="stat-box">
@@ -306,8 +306,8 @@ export function SlidesContent() {
             </p>
             <ul className="feature-list" style={{marginTop: '10px'}}>
               <li><span className="bullet-check">✔</span> <strong>Distance Delta Damage:</strong> Whichever player is
-                further takes damage equal to the difference in kilometers: <strong>|Dist<sub>P1</sub> ?
-                  Dist<sub>P2</sub>| ? Multiplier</strong>.</li>
+                further takes damage equal to the difference in kilometers: <strong>|Dist<sub>P1</sub> −
+                  Dist<sub>P2</sub>| × Multiplier</strong>.</li>
               <li><span className="bullet-check">✔</span> <strong>15-Second Turn Timer:</strong> Rapid decision-making.
                 Failing to lock in defaults to the antipodal point (maximum distance penalty).</li>
               <li><span className="bullet-check">✔</span> <strong>Sudden Death:</strong> Damage escalates to 1.5x in Round
@@ -340,7 +340,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: WebGL Scene">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Three.js Graphics
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · Three.js Graphics
           Pipeline</span>
         <h2 className="slide-title">WebGL Scene Setup & Camera Rigging</h2>
       </div>
@@ -372,7 +372,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Globe Textures">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? 3D Models &
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · 3D Models &
           Textures</span>
         <h2 className="slide-title">Globe Sphere Geometry & Anisotropic Textures</h2>
       </div>
@@ -426,7 +426,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: GLSL Shaders">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Custom GLSL
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · Custom GLSL
           Shaders</span>
         <h2 className="slide-title">Atmospheric Glow via Custom GLSL Rim Shader</h2>
       </div>
@@ -449,7 +449,7 @@ export function SlidesContent() {
             </ul>
           </div>
 
-          <pre className="code-box"><code dangerouslySetInnerHTML={{ __html: "<span class=\"com\">// GLSL Fragment Shader ? Atmosphere rim glow</span>\n<span class=\"kw\">uniform</span> vec3 glowColor;\n<span class=\"kw\">uniform</span> <span class=\"kw\">float</span> intensity;\n<span class=\"kw\">varying</span> vec3 vNormal;\n\n<span class=\"kw\">void</span> <span class=\"fn\">main</span>() {\n  <span class=\"kw\">float</span> rim = <span class=\"fn\">pow</span>(\n    <span class=\"num\">0.62</span> - <span class=\"fn\">dot</span>(vNormal, <span class=\"fn\">vec3</span>(<span class=\"num\">0.0</span>, <span class=\"num\">0.0</span>, <span class=\"num\">1.0</span>)),\n    <span class=\"num\">3.2</span>\n  );\n\n  gl_FragColor = <span class=\"fn\">vec4</span>(glowColor, <span class=\"num\">1.0</span>)\n    * <span class=\"fn\">clamp</span>(rim * intensity, <span class=\"num\">0.0</span>, <span class=\"num\">1.0</span>);\n}" }} /></pre>
+          <pre className="code-box"><code dangerouslySetInnerHTML={{ __html: "<span class=\"com\">// GLSL Fragment Shader — Atmosphere rim glow</span>\n<span class=\"kw\">uniform</span> vec3 glowColor;\n<span class=\"kw\">uniform</span> <span class=\"kw\">float</span> intensity;\n<span class=\"kw\">varying</span> vec3 vNormal;\n\n<span class=\"kw\">void</span> <span class=\"fn\">main</span>() {\n  <span class=\"kw\">float</span> rim = <span class=\"fn\">pow</span>(\n    <span class=\"num\">0.62</span> - <span class=\"fn\">dot</span>(vNormal, <span class=\"fn\">vec3</span>(<span class=\"num\">0.0</span>, <span class=\"num\">0.0</span>, <span class=\"num\">1.0</span>)),\n    <span class=\"num\">3.2</span>\n  );\n\n  gl_FragColor = <span class=\"fn\">vec4</span>(glowColor, <span class=\"num\">1.0</span>)\n    * <span class=\"fn\">clamp</span>(rim * intensity, <span class=\"num\">0.0</span>, <span class=\"num\">1.0</span>);\n}" }} /></pre>
         </div>
       </div>
     </section>
@@ -459,7 +459,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Lighting Rig">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? 3D
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · 3D
           Illumination</span>
         <h2 className="slide-title">Multi-Source 3-Point Lighting Rig</h2>
       </div>
@@ -498,7 +498,7 @@ export function SlidesContent() {
             players must rotate freely to inspect geography without continents disappearing into black silhouettes.
           </p>
           <ul className="feature-list" style={{marginTop: '14px'}}>
-            <li><span className="bullet-check">✔</span> Consistent 360? visibility for all continents, islands, and
+            <li><span className="bullet-check">✔</span> Consistent 360° visibility for all continents, islands, and
               borders.</li>
             <li><span className="bullet-check">✔</span> High dynamic contrast highlighting mountain ridges and ocean
               trenches.</li>
@@ -515,7 +515,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Visual Concepts">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Visual Concepts</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · Visual Concepts</span>
         <h2 className="slide-title">Rendering Concepts, Visualized</h2>
       </div>
       <div className="slide-body">
@@ -604,7 +604,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Texture Demo">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Texture Demo</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · Texture Demo</span>
         <h2 className="slide-title">Texture Mapping, Live in Three.js</h2>
       </div>
       <div className="slide-body">
@@ -631,7 +631,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="2" data-speaker="Sayerh Abdelhak: Lighting Demo">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak ? Lighting Demo</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 2</span> Sayerh Abdelhak · Lighting Demo</span>
         <h2 className="slide-title">Three.js Lighting, Live Example</h2>
       </div>
       <div className="slide-body">
@@ -657,7 +657,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Spherical Math">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Spherical
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Spherical
           Mathematics</span>
         <h2 className="slide-title">Converting Latitude & Longitude to 3D Cartesian Space</h2>
       </div>
@@ -691,7 +691,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Distance Physics">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Geodesic
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Geodesic
           Physics</span>
         <h2 className="slide-title">Great-Circle Haversine Formula & Scoring Curve</h2>
       </div>
@@ -701,7 +701,7 @@ export function SlidesContent() {
           <div className="card">
             <h3>📏 Great-Circle Haversine Equation</h3>
             <p>Computes shortest surface distance over the Earth ($R = 6,371\text&#123; km&#125;$):</p>
-            <pre className="code-box"><code dangerouslySetInnerHTML={{ __html: "a = sin?(?lat / 2) + cos(lat?) ? cos(lat?) ? sin?(?lon / 2)\n\ndistance = 2 ? R ? arcsin(?a)\n\n<span class=\"com\">// R = 6371 km (Earth radius)</span>" }} /></pre>
+            <pre className="code-box"><code dangerouslySetInnerHTML={{ __html: "a = sin²(Δlat / 2) + cos(lat1) · cos(lat2) · sin²(Δlon / 2)\n\ndistance = 2 · R · arcsin(√a)\n\n<span class=\"com\">// R = 6371 km (Earth radius)</span>" }} /></pre>
             <p style={{marginTop: '14px', fontSize: '13.5px', color: 'var(--ink-soft)'}}>
               Accurate across the International Date Line and Polar regions, avoiding Mercator projection distortions.
             </p>
@@ -730,7 +730,7 @@ export function SlidesContent() {
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Visual Concepts">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Visual Concepts</span>
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Visual Concepts</span>
         <h2 className="slide-title">Math & Geometry, Visualized</h2>
       </div>
       <div className="slide-body">
@@ -772,8 +772,8 @@ z =  r*sin(phi)*sin(theta)</div>
               <text x="128" y="96" fontSize="11" fill="#1a7fb3" fontWeight="800">great-circle arc</text>
               <text x="132" y="156" fontSize="10" fill="#7a94a3">chord (straight)</text>
             </svg>
-            <div className="formula-note">a = sin?(?lat/2) + cos(lat1)*cos(lat2)*sin?(?lon/2)
-d = 2*R*asin(?a)</div>
+            <div className="formula-note">a = sin²(Δlat/2) + cos(lat1)·cos(lat2)·sin²(Δlon/2)
+d = 2·R·asin(√a)</div>
           </div>
 
           <div className="visual-card">
@@ -802,7 +802,7 @@ d = 2*R*asin(?a)</div>
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Raycasting & Pins">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Interactions &
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Interactions &
           Raycasting</span>
         <h2 className="slide-title">Raycasting & Normal Surface Alignment</h2>
       </div>
@@ -837,7 +837,7 @@ d = 2*R*asin(?a)</div>
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: Cloth Waves">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Procedural
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Procedural
           Animation</span>
         <h2 className="slide-title">Real-Time Procedural Cloth Wave Animation</h2>
       </div>
@@ -847,7 +847,7 @@ d = 2*R*asin(?a)</div>
           <span className="banner-icon">🚩</span>
           <div>
             <h3>Dynamic Vertex Mesh Displacement</h3>
-            <p>Every frame of the requestAnimationFrame loop, each vertex of the 12?5 subdivided cloth mesh is
+            <p>Every frame of the requestAnimationFrame loop, each vertex of the 12×5 subdivided cloth mesh is
               displaced dynamically along the Z-axis using traveling sine waves:</p>
           </div>
         </div>
@@ -863,7 +863,7 @@ d = 2*R*asin(?a)</div>
     {/* ============================================================= */}
     <section className="slide" data-part="3" data-speaker="Azzahidi Aymen: 3D Arcs & Camera">
       <div className="slide-header">
-        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen ? Visual Effects &
+        <span className="slide-speaker-tag"><span className="badge-num">Part 3</span> Azzahidi Aymen · Visual Effects &
           Camera</span>
         <h2 className="slide-title">Geodesic 3D Arcs & Adaptive Camera Reveal</h2>
       </div>
@@ -960,7 +960,7 @@ d = 2*R*asin(?a)</div>
         <div className="cta-qr-col">
           <div className="cta-qr-box">
             <img
-              src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwAQMAAAAEm3vRAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABXElEQVRYhe2YsRHCMAxFzblwmRE8SkZLRvMoHoEyRQ6hL8kGDiigtKwiBD9XOv0vRSHM+CdWkrjJn0wHfvSIzqFxwUG8Bdr5dZGbtOMs+caZ8xMla2vtN4muEwM/VdDET1nbyoqzb0n1hpvGqLD1fJfgaFiLRL0lW1oeheMVP2IjxiFaU3oLX1iydkY8S0AnOi8EPdXl8Ix5WFEXwc3KT77JmG86xzasiPtek+mL6tI0Nijm/iKX4LPiLVY4arluMZ9JJ4K3mIjEfZvl+sRQTsIbZ43H2NRmlG49TnGBi/SsHfFVY65xRNYwzqFBk4ksjY6D+KzoqTVjmVGCY9xDRWTzmjZjx3jV4tEvHSySbHmS34Z/X7ggOc1nUVeWtcU5zrYx2VsGVWNknWh4TEVGN3jLLhfPiftqQD72ZLhNvrGJSLbQoW9M6qcltSOsmrJiQgVhNUC9mJziGb/HHfyed/QEahEmAAAAAElFTkSuQmCC"
+              src="/qr-app.png"
               alt="Scan QR code to play GeoGuess Globe 3D" className="cta-qr-img" />
           </div>
           <span className="cta-qr-caption">Scan with phone camera</span>
@@ -982,7 +982,7 @@ d = 2*R*asin(?a)</div>
           <div className="cta-actions-row">
             <a href="https://guess-geo.vercel.app/" target="_blank" rel="noopener noreferrer" className="cta-launch-btn">
               <span>Play GeoGuess 3D</span>
-              <span className="cta-btn-arrow">?</span>
+              <span className="cta-btn-arrow">→</span>
             </a>
             <a href="https://guess-geo.vercel.app/" target="_blank" rel="noopener noreferrer" className="cta-url-subtext">
               guess-geo.vercel.app ↗

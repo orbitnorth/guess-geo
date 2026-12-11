@@ -23,7 +23,8 @@ export function DuelHud({
   const p1Percent = Math.max(0, Math.min(100, ((p1.hp ?? p1MaxHp) / p1MaxHp) * 100))
   const p2Percent = Math.max(0, Math.min(100, ((p2.hp ?? p2MaxHp) / p2MaxHp) * 100))
 
-  const isLowTime = timeLeft <= 5
+  const isGuessing = phase === 'duel_guessing'
+  const isLowTime = isGuessing && timeLeft <= 5
 
   const getHpColorClass = (pct) => {
     if (pct > 55) return 'hp-green'
@@ -85,7 +86,7 @@ export function DuelHud({
 
         <div className={`duel-timer-badge ${isLowTime ? 'is-low-time' : ''}`}>
           <Icon name="timer" size={15} strokeWidth={2.4} />
-          <span className="duel-timer-val">{timeLeft}s</span>
+          <span className="duel-timer-val">{isGuessing ? `${timeLeft}s` : '—'}</span>
         </div>
       </div>
 

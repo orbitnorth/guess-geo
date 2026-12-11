@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
-import { sqlite, initDb } from '@/lib/db'
+import { sqlite, initDbOnce } from '@/lib/db'
+import { buildDeckFromSeed } from '@/data/locations'
+import { getAvatarById } from '@/lib/data/avatars'
 
 const INITIAL_HP = 5000
 const TOTAL_DUEL_ROUNDS = 5
+const ROOM_CODE_RE = /^[A-Za-z0-9_-]{4,64}$/
 
 function toRad(deg) {
   return (deg * Math.PI) / 180
@@ -15,13 +18,35 @@ function distanceKm(lat1, lon1, lat2, lon2) {
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
-  return 2 * R * Math.asin(Math.sqrt(a))
+  return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)))
 }
 
 function getRoundMultiplier(roundNumber) {
   if (roundNumber <= 2) return 1.0
   if (roundNumber <= 4) return 1.5
   return 2.0
+}
+
+function isValidCoord(lat, lon) {
+  return (
+    typeof lat === 'number' &&
+    typeof lon === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    lat >= -90 && lat <= 90 &&
+    lon >= -180 && lon <= 180
+  )
+}
+
+function sanitizeName(value, fallback = 'Explorer') {
+  if (typeof value !== 'string') return fallback
+  const clean = value.trim().slice(0, 40)
+  return clean.length > 0 ? clean : fallback
+}
+
+function sanitizeAvatar(value) {
+  if (typeof value !== 'string') return 'felix'
+  return getAvatarById(value.trim()).id
 }
 
 function parseGameState(row) {
@@ -34,6 +59,19 @@ function parseGameState(row) {
 }
 
 function serializeRoom(row) {
+  const gameState = parseGameState(row)
+  if (gameState) {
+    // Never expose the deck seed: clients derive the same deck from the
+    // room code themselves, and the server recomputes locations from it.
+    delete gameState.deckSeed
+    // Hide submitted coordinates until the reveal so polling clients
+    // cannot peek at the opponent's guess. Truthiness is preserved so
+    // "locked in" indicators keep working.
+    if (gameState.phase === 'guessing') {
+      if (gameState.p1Guess) gameState.p1Guess = { locked: true }
+      if (gameState.p2Guess) gameState.p2Guess = { locked: true }
+    }
+  }
   return {
     code: row.code,
     hostName: row.host_name,
@@ -43,7 +81,7 @@ function serializeRoom(row) {
     guestAvatar: row.guest_avatar,
     guestReady: Boolean(row.guest_ready),
     status: row.status,
-    gameState: parseGameState(row),
+    gameState,
     updatedAt: row.updated_at,
   }
 }
@@ -64,25 +102,37 @@ function defaultGameState(roomCode) {
   }
 }
 
+// The true location of a round is derived server-side from the room code
+// (the same deterministic deck clients build), never trusted from the body.
+function locationForRound(roomCode, round) {
+  const deck = buildDeckFromSeed(roomCode, TOTAL_DUEL_ROUNDS)
+  const loc = deck[round - 1]
+  return loc ? { lat: loc.lat, lon: loc.lon } : null
+}
+
 function hasValidGuess(guess) {
-  return guess && typeof guess.lat === 'number' && typeof guess.lon === 'number' && !guess.missing
+  return Boolean(guess) && isValidCoord(guess.lat, guess.lon) && !guess.missing
 }
 
 function computeRoundResult(gameState, guessP1, guessP2, location) {
   const p1Km = hasValidGuess(guessP1) ? distanceKm(guessP1.lat, guessP1.lon, location.lat, location.lon) : 20000
   const p2Km = hasValidGuess(guessP2) ? distanceKm(guessP2.lat, guessP2.lon, location.lat, location.lon) : 20000
   const multiplier = getRoundMultiplier(gameState.round)
-  const diffKm = Math.abs(p1Km - p2Km)
+  // Compare rounded distances (mirrors client duelBots.calculateDuelRound)
+  // so sub-kilometre differences cannot produce a "0 km" win.
+  const p1KmRounded = Math.round(p1Km)
+  const p2KmRounded = Math.round(p2Km)
+  const diffKm = Math.abs(p1KmRounded - p2KmRounded)
   const rawDamage = Math.round(diffKm * multiplier)
 
   let winner = 'tie'
   let p1Damage = 0
   let p2Damage = 0
 
-  if (p1Km < p2Km) {
+  if (p1KmRounded < p2KmRounded) {
     winner = 'p1'
     p2Damage = rawDamage
-  } else if (p2Km < p1Km) {
+  } else if (p2KmRounded < p1KmRounded) {
     winner = 'p2'
     p1Damage = rawDamage
   }
@@ -112,12 +162,12 @@ function computeRoundResult(gameState, guessP1, guessP2, location) {
 
 export async function GET(request, context) {
   try {
-    initDb()
+    initDbOnce()
     const { code } = await context.params
     const cleanCode = (code || '').trim()
 
-    if (!cleanCode) {
-      return NextResponse.json({ error: 'Room code required' }, { status: 400 })
+    if (!cleanCode || !ROOM_CODE_RE.test(cleanCode)) {
+      return NextResponse.json({ room: null })
     }
 
     const row = sqlite.prepare('SELECT * FROM duel_rooms WHERE code = ?').get(cleanCode)
@@ -151,22 +201,26 @@ export async function GET(request, context) {
 
     return NextResponse.json({ room: serializeRoom(row) })
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+    console.error('Duel GET error:', err)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
 
 export async function POST(request, context) {
   try {
-    initDb()
+    initDbOnce()
     const { code } = await context.params
     const cleanCode = (code || '').trim()
 
-    if (!cleanCode) {
-      return NextResponse.json({ error: 'Room code required' }, { status: 400 })
+    if (!cleanCode || !ROOM_CODE_RE.test(cleanCode)) {
+      return NextResponse.json({ error: 'Invalid room code' }, { status: 400 })
     }
 
     const body = await request.json().catch(() => ({}))
-    const { action = 'join', role = 'host', name = 'Explorer', avatar = 'felix' } = body
+    const action = typeof body.action === 'string' ? body.action : 'join'
+    const role = body.role === 'guest' ? 'guest' : 'host'
+    const name = sanitizeName(body.name)
+    const avatar = sanitizeAvatar(body.avatar)
     const now = new Date().toISOString()
 
     let row = sqlite.prepare('SELECT * FROM duel_rooms WHERE code = ?').get(cleanCode)
@@ -200,6 +254,7 @@ export async function POST(request, context) {
     let guestReady = row.guest_ready
     let status = row.status
     let gameState = parseGameState(row)
+    let handled = true
 
     if (action === 'join') {
       if (role === 'host') {
@@ -212,12 +267,12 @@ export async function POST(request, context) {
     } else if (action === 'ready') {
       if (role === 'host') {
         hostReady = 1
-        if (name) hostName = name
-        if (avatar) hostAvatar = avatar
+        if (typeof body.name === 'string') hostName = name
+        if (typeof body.avatar === 'string') hostAvatar = avatar
       } else {
         guestReady = 1
-        if (name) guestName = name
-        if (avatar) guestAvatar = avatar
+        if (typeof body.name === 'string') guestName = name
+        if (typeof body.avatar === 'string') guestAvatar = avatar
       }
     } else if (action === 'unready') {
       if (role === 'host') hostReady = 0
@@ -236,41 +291,40 @@ export async function POST(request, context) {
 
       const round = Number(body.round || gameState.round)
       const guess = body.guess
-      const location = body.location
 
-      if (round === gameState.round && gameState.phase === 'guessing') {
+      if (Number.isInteger(round) && round === gameState.round && gameState.phase === 'guessing') {
+        const cleanGuess =
+          guess && isValidCoord(guess.lat, guess.lon)
+            ? { lat: Number(guess.lat), lon: Number(guess.lon) }
+            : { missing: true }
+
         if (role === 'host') {
-          if (!gameState.p1Guess) {
-            gameState.p1Guess = guess && typeof guess.lat === 'number' && typeof guess.lon === 'number'
-              ? { lat: Number(guess.lat), lon: Number(guess.lon) }
-              : { missing: true }
-          }
+          if (!gameState.p1Guess) gameState.p1Guess = cleanGuess
         } else {
-          if (!gameState.p2Guess) {
-            gameState.p2Guess = guess && typeof guess.lat === 'number' && typeof guess.lon === 'number'
-              ? { lat: Number(guess.lat), lon: Number(guess.lon) }
-              : { missing: true }
-          }
+          if (!gameState.p2Guess) gameState.p2Guess = cleanGuess
         }
 
         const bothGuessed = gameState.p1Guess !== null && gameState.p2Guess !== null
-        if (bothGuessed && location && typeof location.lat === 'number' && typeof location.lon === 'number') {
-          const result = computeRoundResult(
-            gameState,
-            gameState.p1Guess,
-            gameState.p2Guess,
-            location
-          )
-          gameState.phase = result.matchOver ? 'match_over' : 'revealing'
-          gameState.p1Hp = result.nextP1Hp
-          gameState.p2Hp = result.nextP2Hp
-          gameState.roundResult = result
-          gameState.matchOver = result.matchOver
-          gameState.winner = result.matchWinner
-          gameState.p1NextReady = false
-          gameState.p2NextReady = false
-          gameState.nextDeadlineAt = result.matchOver ? null : Date.now() + 5000
-          status = result.matchOver ? 'match_over' : 'revealing'
+        if (bothGuessed) {
+          const location = locationForRound(cleanCode, gameState.round)
+          if (location) {
+            const result = computeRoundResult(
+              gameState,
+              gameState.p1Guess,
+              gameState.p2Guess,
+              location
+            )
+            gameState.phase = result.matchOver ? 'match_over' : 'revealing'
+            gameState.p1Hp = result.nextP1Hp
+            gameState.p2Hp = result.nextP2Hp
+            gameState.roundResult = result
+            gameState.matchOver = result.matchOver
+            gameState.winner = result.matchWinner
+            gameState.p1NextReady = false
+            gameState.p2NextReady = false
+            gameState.nextDeadlineAt = result.matchOver ? null : Date.now() + 5000
+            status = result.matchOver ? 'match_over' : 'revealing'
+          }
         }
       }
     } else if (action === 'next_round' || action === 'ready_next') {
@@ -282,9 +336,8 @@ export async function POST(request, context) {
 
         const bothReady = Boolean(gameState.p1NextReady && gameState.p2NextReady)
         const deadlinePassed = typeof gameState.nextDeadlineAt === 'number' && Date.now() >= gameState.nextDeadlineAt
-        const forceNext = action === 'next_round'
 
-        if (bothReady || deadlinePassed || forceNext) {
+        if (bothReady || deadlinePassed) {
           gameState.round = Math.min(gameState.totalRounds, gameState.round + 1)
           gameState.phase = 'guessing'
           gameState.p1Guess = null
@@ -301,6 +354,12 @@ export async function POST(request, context) {
       guestReady = 0
       status = 'waiting'
       gameState = null
+    } else {
+      handled = false
+    }
+
+    if (!handled) {
+      return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
     }
 
     if (hostName && guestName && hostReady === 1 && guestReady === 1 && status === 'waiting') {
@@ -333,6 +392,7 @@ export async function POST(request, context) {
     const updated = sqlite.prepare('SELECT * FROM duel_rooms WHERE code = ?').get(cleanCode)
     return NextResponse.json({ success: true, room: serializeRoom(updated) })
   } catch (err) {
-    return NextResponse.json({ error: err.message }, { status: 500 })
+    console.error('Duel POST error:', err)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

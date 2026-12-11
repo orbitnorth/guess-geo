@@ -327,6 +327,7 @@ export class GlobeEngine {
     this.guess = null
     this.roundFinished = false
     this.interactive = false
+    this.disposed = false
     this.elapsed = 0
     this.flight = null
     this.raf = 0
@@ -441,6 +442,10 @@ export class GlobeEngine {
     const earthTexture = textureLoader.load(
       config.url,
       (texture) => {
+        if (this.disposed) {
+          texture.dispose()
+          return
+        }
         texture.colorSpace = THREE.SRGBColorSpace
         texture.wrapS = THREE.RepeatWrapping
         texture.wrapT = THREE.ClampToEdgeWrapping
@@ -449,6 +454,7 @@ export class GlobeEngine {
       },
       undefined,
       () => {
+        if (this.disposed) return
         // If the texture cannot load the globe still stays visible.
         this.globe.material.map = null
         this.globe.material.color.set(0x3cc6f7)
@@ -514,6 +520,10 @@ export class GlobeEngine {
       loader.load(
         config.url,
         (loaded) => {
+          if (this.disposed) {
+            loaded.dispose()
+            return
+          }
           loaded.colorSpace = THREE.SRGBColorSpace
           loaded.wrapS = THREE.RepeatWrapping
           loaded.wrapT = THREE.ClampToEdgeWrapping
@@ -772,19 +782,16 @@ export class GlobeEngine {
   }
 
   clearMarkers() {
-    disposeObject(this.guessFlag)
-    disposeObject(this.answerFlag)
+    // Dedupe disposal: duel answer flag appears in both lists
+    const flags = new Set([this.guessFlag, this.answerFlag, ...(this.duelFlags || [])])
+    flags.forEach((flag) => disposeObject(flag))
     disposeObject(this.arc)
     disposeObject(this.travelDot)
     this.guessFlag = null
     this.answerFlag = null
     this.arc = null
     this.travelDot = null
-
-    if (this.duelFlags) {
-      this.duelFlags.forEach((flag) => disposeObject(flag))
-      this.duelFlags = []
-    }
+    this.duelFlags = []
     if (this.duelArcs) {
       this.duelArcs.forEach((arc) => disposeObject(arc))
       this.duelArcs = []
@@ -924,6 +931,10 @@ export class GlobeEngine {
   tick() {
     this.raf = requestAnimationFrame(this.tick)
 
+    // Hidden container (e.g. inactive presentation slide): skip all work
+    // this frame. The clock clamps large deltas, so resuming is seamless.
+    if (this.container.clientWidth === 0 || this.container.clientHeight === 0) return
+
     this.clock.update(performance.now())
     const delta = Math.min(this.clock.getDelta(), 0.25)
     this.elapsed += delta
@@ -966,7 +977,9 @@ export class GlobeEngine {
   }
 
   updateFlags() {
-    const flagsToWave = [this.guessFlag, this.answerFlag, ...this.duelFlags].filter(Boolean)
+    // Dedupe: in duels the answer flag is both this.answerFlag and an entry
+    // of duelFlags; waving it twice per frame recomputes cloth normals twice.
+    const flagsToWave = [...new Set([this.guessFlag, this.answerFlag, ...(this.duelFlags || [])])].filter(Boolean)
     flagsToWave.forEach((flag) => {
       waveFlag(flag, this.elapsed)
     })
@@ -1081,6 +1094,7 @@ export class GlobeEngine {
   //  CLEANUP
   // ------------------------------------------------------------------
   dispose() {
+    this.disposed = true
     cancelAnimationFrame(this.raf)
     this.resizeObserver?.disconnect()
 

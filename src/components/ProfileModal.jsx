@@ -26,20 +26,25 @@ export function ProfileModal({ user, token, isOpen, onClose, onAuthSuccess, onLo
   }, [user])
 
   useEffect(() => {
-    if (isOpen && user && token) {
-      setLoadingStats(true)
-      fetch('/api/scores/my', {
-        headers: { Authorization: `Bearer ${token}` },
+    if (!(isOpen && user && token)) return undefined
+    let cancelled = false
+    setLoadingStats(true)
+    fetch('/api/scores/my', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        if (data.stats) setStats(data.stats)
+        if (data.scores) setMyScores(data.scores)
       })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.stats) setStats(data.stats)
-          if (data.scores) setMyScores(data.scores)
-        })
-        .catch(() => {})
-        .finally(() => {
-          setLoadingStats(false)
-        })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingStats(false)
+      })
+
+    return () => {
+      cancelled = true
     }
   }, [isOpen, user, token])
 
@@ -143,16 +148,16 @@ export function ProfileModal({ user, token, isOpen, onClose, onAuthSuccess, onLo
             <div className="profile-stat-box">
               <span className="stat-label">Top Score</span>
               <strong className="stat-number stat-highlight">
-                {stats?.bestScore?.toLocaleString() || 0}
+                {(stats?.highestScore ?? 0).toLocaleString()}
               </strong>
             </div>
             <div className="profile-stat-box">
               <span className="stat-label">Average Score</span>
-              <strong className="stat-number">{stats?.avgScore?.toLocaleString() || 0}</strong>
+              <strong className="stat-number">{(stats?.averageScore ?? 0).toLocaleString()}</strong>
             </div>
             <div className="profile-stat-box">
               <span className="stat-label">Total Points</span>
-              <strong className="stat-number">{stats?.totalPoints?.toLocaleString() || 0}</strong>
+              <strong className="stat-number">{(stats?.totalPoints ?? 0).toLocaleString()}</strong>
             </div>
           </div>
 

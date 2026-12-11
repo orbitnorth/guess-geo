@@ -2,12 +2,15 @@
   "name": "geoguess-globe",
   "private": true,
   "version": "2.0.0",
+  "packageManager": "npm@11.17.0",
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "preview": "next start"
+    "preview": "next start",
+    "test:duel": "node scripts/test_duel.mjs",
+    "test:duel-sync": "node scripts/test_duel_sync.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

@@ -1,7 +1,10 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { Icon } from './Icons'
+
+const FOCUSABLE_SELECTOR =
+  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
 export function Modal({
   isOpen,
@@ -13,30 +16,71 @@ export function Modal({
   badgeVariant = 'blue',
   className = '',
   maxWidth,
+  closable = true,
   children,
   footer,
 }) {
   const modalRef = useRef(null)
+  const previouslyFocusedRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  const titleId = useId()
 
-  // Close on Escape key press
+  // Keep the latest onClose without re-running the focus effect below
+  // (parents pass a fresh inline arrow on every render; depending on it
+  // would steal focus back to the close button on each keystroke).
   useEffect(() => {
-    if (!isOpen) return
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  // Focus management, scroll lock, Escape, and Tab trap while open
+  useEffect(() => {
+    if (!isOpen) return undefined
+
+    previouslyFocusedRef.current = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const container = modalRef.current
+    const focusTarget =
+      container?.querySelector('.modal-close-btn') ||
+      container?.querySelector(FOCUSABLE_SELECTOR)
+    focusTarget?.focus()
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose?.()
+        if (closable) onCloseRef.current?.()
+        return
+      }
+      if (e.key !== 'Tab' || !modalRef.current) return
+
+      const focusable = Array.from(modalRef.current.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+        (el) => !el.disabled && el.offsetParent !== null
+      )
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      previouslyFocusedRef.current?.focus?.()
+    }
+  }, [isOpen, closable])
 
   if (!isOpen) return null
 
-  // Close on backdrop click (outside the modal dialog)
+  // Close on backdrop click (outside the modal dialog) — click only, once
   const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
+    if (closable && e.target === e.currentTarget) {
       onClose?.()
     }
   }
@@ -53,16 +97,15 @@ export function Modal({
       className="overlay modal-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label={typeof title === 'string' ? title : 'Dialog'}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : 'Dialog'}
       onClick={handleOverlayClick}
-      onMouseDown={handleOverlayClick}
     >
       <div
         ref={modalRef}
         className={`modal-container ${className}`.trim()}
         style={maxWidth ? { maxWidth } : undefined}
         onClick={(e) => e.stopPropagation()}
-        onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Fixed Modal Header */}
         <div className="modal-header">
@@ -84,20 +127,22 @@ export function Modal({
                   {badge}
                 </span>
               )}
-              {title && <h2 className="modal-title">{title}</h2>}
+              {title && <h2 className="modal-title" id={titleId}>{title}</h2>}
               {subtitle && <p className="modal-subtitle">{subtitle}</p>}
             </div>
           </div>
 
-          <button
-            type="button"
-            className="modal-close-btn"
-            onClick={onClose}
-            aria-label="Close dialog"
-            title="Close (Esc)"
-          >
-            <Icon name="x" size={18} strokeWidth={2.4} />
-          </button>
+          {closable && (
+            <button
+              type="button"
+              className="modal-close-btn"
+              onClick={onClose}
+              aria-label="Close dialog"
+              title="Close (Esc)"
+            >
+              <Icon name="x" size={18} strokeWidth={2.4} />
+            </button>
+          )}
         </div>
 
         {/* Scrollable Modal Body */}

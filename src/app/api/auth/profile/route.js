@@ -3,6 +3,9 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { users } from '@/lib/db/schema'
 import { getAuthUser, signUserToken } from '@/lib/auth/jwt'
+import { resolveAvatarId } from '@/lib/data/avatars'
+
+const MAX_NAME_LENGTH = 50
 
 export async function PUT(request) {
   try {
@@ -16,11 +19,26 @@ export async function PUT(request) {
 
     const updates = { updatedAt: new Date().toISOString() }
 
-    if (name && typeof name === 'string' && name.trim().length >= 2) {
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > MAX_NAME_LENGTH) {
+        return NextResponse.json(
+          { error: `Name must be between 2 and ${MAX_NAME_LENGTH} characters.` },
+          { status: 400 }
+        )
+      }
       updates.name = name.trim()
     }
-    if (avatar && typeof avatar === 'string' && avatar.trim().length > 0) {
-      updates.avatar = avatar.trim()
+
+    if (avatar !== undefined) {
+      const cleanAvatar = resolveAvatarId(avatar)
+      if (!cleanAvatar) {
+        return NextResponse.json({ error: 'Please choose a valid explorer avatar.' }, { status: 400 })
+      }
+      updates.avatar = cleanAvatar
+    }
+
+    if (!updates.name && !updates.avatar) {
+      return NextResponse.json({ error: 'Nothing to update: send a name and/or avatar.' }, { status: 400 })
     }
 
     const updatedUser = db

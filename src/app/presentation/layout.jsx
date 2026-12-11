@@ -5,16 +5,9 @@ export const metadata = {
   description: 'GeoGuess Globe project presentation deck.',
 }
 
+// Fonts (Fredoka incl. 800, Nunito incl. 400, JetBrains Mono) are loaded
+// once by the root layout via next/font; presentation.css references those
+// variables instead of loading a second copy through <link> tags.
 export default function PresentationLayout({ children }) {
-  return (
-    <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
-        rel="stylesheet"
-      />
-      {children}
-    </>
-  )
+  return <>{children}</>
 }

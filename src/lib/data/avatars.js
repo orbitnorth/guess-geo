@@ -182,6 +182,14 @@ export function getAvatarById(id) {
   return AVATARS.find((a) => a.id === resolvedId) || AVATARS[0]
 }
 
+// Canonical avatar id for a known id (including legacy aliases), or null
+// when the id is not in the catalogue. Use for validating client input.
+export function resolveAvatarId(id) {
+  if (typeof id !== 'string') return null
+  const resolvedId = LEGACY_MAP[id.trim()] || id.trim()
+  return AVATARS.some((a) => a.id === resolvedId) ? resolvedId : null
+}
+
 export function getAvatarSrc(id) {
   const avatar = getAvatarById(id)
   return avatar ? avatar.src : AVATARS[0].src

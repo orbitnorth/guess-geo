@@ -86,10 +86,14 @@ export function generateBotGuess(bot, targetLocation) {
   // Normalize longitude to [-180, 180]
   degLon = ((degLon + 180) % 360 + 360) % 360 - 180
 
-  // Compute simulated response time in seconds (must be within 15-second round)
-  const minTime = bot.minTimeSec || bot.minSec || 3
-  const maxTime = Math.min(12, bot.maxTimeSec || bot.maxSec || 10)
-  const thinkTimeSec = Math.max(2, Math.round(minTime + Math.random() * (maxTime - minTime)))
+  // Compute simulated response time in seconds (must be within the
+  // 15-second round; clamp both bounds so min <= max always holds)
+  const TIME_CAP = 12
+  const rawMin = bot.minTimeSec || bot.minSec || 3
+  const rawMax = bot.maxTimeSec || bot.maxSec || 10
+  const minTime = Math.min(Math.max(2, rawMin), TIME_CAP)
+  const maxTime = Math.min(Math.max(rawMax, minTime), TIME_CAP)
+  const thinkTimeSec = Math.round(minTime + Math.random() * (maxTime - minTime))
 
   return {
     lat: degLat,
@@ -112,17 +116,21 @@ export function calculateDuelRound({
   const p2Km = p2Guess ? distanceKm(p2Guess.lat, p2Guess.lon, location.lat, location.lon) : 20000
 
   const multiplier = getRoundMultiplier(roundNumber)
-  const diffKm = Math.abs(p1Km - p2Km)
+  // Compare rounded distances so a sub-kilometre difference cannot declare
+  // a winner while the UI shows "0 km / 0 damage".
+  const p1KmRounded = Math.round(p1Km)
+  const p2KmRounded = Math.round(p2Km)
+  const diffKm = Math.abs(p1KmRounded - p2KmRounded)
   const rawDamage = Math.round(diffKm * multiplier)
 
   let winner = 'tie'
   let p1Damage = 0
   let p2Damage = 0
 
-  if (p1Km < p2Km) {
+  if (p1KmRounded < p2KmRounded) {
     winner = 'p1'
     p2Damage = rawDamage
-  } else if (p2Km < p1Km) {
+  } else if (p2KmRounded < p1KmRounded) {
     winner = 'p2'
     p1Damage = rawDamage
   }

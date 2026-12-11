@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server'
 import { eq, desc } from 'drizzle-orm'
-import { db } from '@/lib/db'
+import { db, sqlite } from '@/lib/db'
 import { scores } from '@/lib/db/schema'
 import { getAuthUser } from '@/lib/auth/jwt'
+
+const MAX_RETURNED_SCORES = 100
 
 export async function GET(request) {
   try {
@@ -13,23 +15,31 @@ export async function GET(request) {
 
     const userId = Number(authUser.id)
 
+    // Aggregate in SQL instead of loading every score row into memory
+    const agg = sqlite
+      .prepare(
+        `SELECT COUNT(*) AS gamesPlayed,
+                COALESCE(MAX(total_score), 0) AS highestScore,
+                COALESCE(AVG(total_score), 0) AS averageScore,
+                COALESCE(SUM(total_score), 0) AS totalPoints
+         FROM scores WHERE user_id = ?`
+      )
+      .get(userId)
+
     const userScores = db
       .select()
       .from(scores)
       .where(eq(scores.userId, userId))
       .orderBy(desc(scores.createdAt))
+      .limit(MAX_RETURNED_SCORES)
       .all()
-
-    const gamesPlayed = userScores.length
-    const highestScore = gamesPlayed > 0 ? Math.max(...userScores.map((s) => s.totalScore)) : 0
-    const averageScore =
-      gamesPlayed > 0 ? Math.round(userScores.reduce((acc, s) => acc + s.totalScore, 0) / gamesPlayed) : 0
 
     return NextResponse.json({
       stats: {
-        gamesPlayed,
-        highestScore,
-        averageScore,
+        gamesPlayed: agg.gamesPlayed,
+        highestScore: agg.highestScore,
+        averageScore: Math.round(agg.averageScore),
+        totalPoints: agg.totalPoints,
       },
       scores: userScores,
     })

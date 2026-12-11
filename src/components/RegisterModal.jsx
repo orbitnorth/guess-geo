@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Icon } from './Icons'
 import { Modal } from './Modal'
 import { AVATARS } from '@/lib/data/avatars'
@@ -20,21 +20,9 @@ export function RegisterModal({ isOpen, onClose, onAuthSuccess, onSwitchToLogin 
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Support browser back button navigating from Step 2 to Step 1
-  useEffect(() => {
-    if (!isOpen || step !== 2) return
-
-    window.history.pushState({ modalStep: 2 }, '')
-
-    const handlePopState = () => {
-      setStep(1)
-    }
-
-    window.addEventListener('popstate', handlePopState)
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-    }
-  }, [isOpen, step])
+  // Step navigation is plain local state. (Previously this pushed a
+  // history entry on entering step 2 but never popped it, leaving traps
+  // in the browser back stack around the Next router.)
 
   const handleNextStep = (e) => {
     e.preventDefault()
@@ -58,8 +46,8 @@ export function RegisterModal({ isOpen, onClose, onAuthSuccess, onSwitchToLogin 
       return
     }
 
-    if (!password || password.length < 4) {
-      setError('Password must be at least 4 characters long.')
+    if (!password || password.length < 8) {
+      setError('Password must be at least 8 characters long.')
       return
     }
 
@@ -277,11 +265,11 @@ export function RegisterModal({ isOpen, onClose, onAuthSuccess, onSwitchToLogin 
                   id="reg-password"
                   type={showPassword ? 'text' : 'password'}
                   className="form-input input-password-field"
-                  placeholder="At least 4 characters"
+                  placeholder="At least 8 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  minLength={4}
+                  minLength={8}
                 />
                 <button
                   type="button"
