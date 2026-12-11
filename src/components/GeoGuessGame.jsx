@@ -122,6 +122,9 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
   const inviteHandledRef = useRef(false)
   const duelRevealHandledRef = useRef(false)
   const friendGuessSubmittedRef = useRef(false)
+  // Last friend-duel guess POST time. The poll uses this to retry submits
+  // the server never stored (silent drops used to soft-lock the duel).
+  const lastGuessSubmitAtRef = useRef(0)
   const p1LockedInRef = useRef(false)
   // True while the pin is being moved with the arrow keys: the confirm
   // button stays hidden (it would otherwise chase the moving flag).
@@ -493,6 +496,7 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
 
   const submitFriendGuess = useCallback(async (guessToSubmit) => {
     if (!duelRoomCode || !location) return false
+    lastGuessSubmitAtRef.current = Date.now()
     try {
       const res = await fetch(`/api/duels/${encodeURIComponent(duelRoomCode)}`, {
         method: 'POST',
@@ -668,12 +672,11 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
     if (gameMode !== 'duel' || phase !== 'duel_guessing') return
 
     if (duelRoomCode) {
-      if (duelTimeLeft === 0 && !friendGuessSubmittedRef.current) {
-        friendGuessSubmittedRef.current = true
+      if (duelTimeLeft === 0) {
         setP1LockedIn(true)
-        submitFriendGuess(guess).then((ok) => {
-          if (!ok) friendGuessSubmittedRef.current = false
-        })
+        if (Date.now() - lastGuessSubmitAtRef.current > 2500) {
+          submitFriendGuess(guess)
+        }
       }
       return
     }
@@ -723,11 +726,11 @@ export default function GeoGuessGame({ initialDuelRoom = '', autoStartDuel = fal
         if (oppGuess) setP2LockedIn(true)
         if (myGuess) setP1LockedIn(true)
 
-        if (!myGuess && p1LockedIn && !friendGuessSubmittedRef.current) {
-          friendGuessSubmittedRef.current = true
-          submitFriendGuess(guess).then((ok) => {
-            if (!ok) friendGuessSubmittedRef.current = false
-          })
+        // Self-heal: if I believe I locked in but the server has no guess
+        // from me (dropped/ignored submit), retry on a throttle. This
+        // prevents the permanent "both locked in, waiting" deadlock.
+        if (!myGuess && p1LockedIn && Date.now() - lastGuessSubmitAtRef.current > 2500) {
+          submitFriendGuess(guess)
         }
 
         if ((gs.phase === 'revealing' || gs.phase === 'match_over') && gs.roundResult && gs.round === duelRound && !duelRevealHandledRef.current) {

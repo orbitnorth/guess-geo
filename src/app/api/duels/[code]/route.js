@@ -255,6 +255,7 @@ export async function POST(request, context) {
     let status = row.status
     let gameState = parseGameState(row)
     let handled = true
+    let roundMismatch = false
 
     if (action === 'join') {
       if (role === 'host') {
@@ -292,7 +293,12 @@ export async function POST(request, context) {
       const round = Number(body.round || gameState.round)
       const guess = body.guess
 
-      if (Number.isInteger(round) && round === gameState.round && gameState.phase === 'guessing') {
+      if (!Number.isInteger(round) || round !== gameState.round || gameState.phase !== 'guessing') {
+        // Stale/out-of-sync submit: tell the client explicitly instead of
+        // silently succeeding, so it can resync and retry (prevents the
+        // "both locked in, waiting forever" deadlock).
+        roundMismatch = true
+      } else {
         const cleanGuess =
           guess && isValidCoord(guess.lat, guess.lon)
             ? { lat: Number(guess.lat), lon: Number(guess.lon) }
@@ -360,6 +366,13 @@ export async function POST(request, context) {
 
     if (!handled) {
       return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
+    }
+
+    if (roundMismatch) {
+      return NextResponse.json(
+        { error: 'Guess not accepted for this round', currentRound: gameState?.round ?? null, phase: gameState?.phase ?? null },
+        { status: 409 }
+      )
     }
 
     if (hostName && guestName && hostReady === 1 && guestReady === 1 && status === 'waiting') {
